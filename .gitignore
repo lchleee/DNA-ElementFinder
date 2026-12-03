@@ -1,0 +1,36 @@
+# 数据文件（体积大且需核对许可证，不入库）
+data/raw/
+data/external/
+!data/raw/.gitkeep
+
+# 处理后的大文件
+data/processed/*.csv
+data/processed/*.tsv
+data/processed/*.txt
+
+# 模型文件
+models/**/*.pkl
+models/**/*.joblib
+models/**/*.pth
+models/**/*.pt
+
+# 结果中的大文件
+results/predictions/
+!results/predictions/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# 环境与 IDE
+.env
+.idea/
+.vscode/
+
+# 系统文件
+Thumbs.db
+.DS_Store

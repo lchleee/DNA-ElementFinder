@@ -1,0 +1,35 @@
+# DNA-ElementFinder 全局配置
+# 数值多为占位默认值，须在 12/4 数据验证后确定并记录依据
+
+data:
+  genome_version: hg38          # 参考基因组版本，不得与 GRCh37 混用
+  window_upstream: 250          # TSS 上游长度 (bp)，12/4 验证后确定
+  window_downstream: 50         # TSS 下游长度 (bp)，12/4 验证后确定
+  sequence_length: 300          # 序列总长 = upstream + downstream
+  negative_ratio: 1.0           # 负样本与正样本数量比
+  gc_match_tolerance: 0.05      # 负样本 GC 含量匹配容差
+  max_n_ratio: 0.05             # 允许的最大 N 碱基比例，超出则丢弃
+  random_seed: 42
+
+split:
+  method: chromosome            # chromosome | random
+  train_chromosomes: ["chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7"]
+  val_chromosomes: ["chr8", "chr9", "chr10", "chr11", "chr12", "chr13", "chr14"]
+  # 其余常规染色体（chr15-chr22, chrX, chrY）作为测试集
+
+features:
+  kmer_k: [3, 4]                # 参与对比实验的 K-mer 长度
+  onehot_unknown: 0.25          # N 等模糊碱基的 one-hot 填充值
+
+training:
+  seeds: [42, 7, 2026]          # 多种子实验
+  cnn:
+    batch_size: 64
+    epochs: 30
+    learning_rate: 0.001
+  svm:
+    kernel: rbf
+    C: 1.0
+  rf:
+    n_estimators: 500
+    n_jobs: -1
