@@ -1,0 +1,44 @@
+{
+  "total": 59075,
+  "label_counts": {
+    "0": 29597,
+    "1": 29478
+  },
+  "split_counts_by_chromosome": {
+    "test": 18826,
+    "train": 23923,
+    "val": 16326
+  },
+  "chromosome_counts": {
+    "chr1": 5829,
+    "chr10": 2250,
+    "chr11": 3602,
+    "chr12": 3238,
+    "chr13": 997,
+    "chr14": 1894,
+    "chr15": 1863,
+    "chr16": 2500,
+    "chr17": 3574,
+    "chr18": 886,
+    "chr19": 4015,
+    "chr2": 3872,
+    "chr20": 1666,
+    "chr21": 615,
+    "chr22": 1492,
+    "chr3": 3352,
+    "chr4": 2358,
+    "chr5": 2736,
+    "chr6": 3024,
+    "chr7": 2752,
+    "chr8": 2051,
+    "chr9": 2294,
+    "chrX": 2211,
+    "chrY": 4
+  },
+  "gc_mean_positive": 0.6119,
+  "gc_mean_negative": 0.5309,
+  "gc_median_positive": 0.6233,
+  "gc_median_negative": 0.54,
+  "gc_p90_positive": 0.7633,
+  "gc_p90_negative": 0.68
+}

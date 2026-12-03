@@ -1,5 +1,96 @@
 # DNA-ElementFinder 开发日志
 
+## 附：论文写作素材索引（持续更新）
+
+> 本区块集中记录写论文时需要引用、核对和检索的内容，按用途分类，写作时直接从这里查。
+
+### A. 必引文献与数据来源（引用时须再次核对官方页面）
+
+| 素材 | 需要的信息 | 状态 |
+| ---- | ---------- | ---- |
+| EPDnew 数据库 | 作者、期刊、年份、卷期页（EPDnew 原始方法学论文，Dreos 等，Nucleic Acids Research） | 待补全条目 |
+| EPDnew 版本信息 | hsEPDnew v006，29598 个启动子，GRCh38/hg38（2013-12 组装），官方更新 2019-10 | 已确认 |
+| EPDnew 流水线文档 | https://epd.expasy.org/epd/epdnew/documents/Hs_epdnew_006_pipeline.php （Gencode v28 TSS + CAGE/RAMPAGE 验证流程） | 已存档 |
+| EPDnew 许可证 | CC BY 4.0，https://epd.expasy.org/ftp/epdnew/EPDnew_Copyright | 已确认 |
+| 参考基因组 | UCSC hg38（GRCh38，NCBI 登记 GCA_000001405.15），下载自 hgdownload.soe.ucsc.edu goldenPath/hg38/bigZips（2014-01 版 chromFa） | 已确认 |
+| promoter benchmark | DOI: 10.1093/bib/bbab551（若使用外部测试集则必引） | 已记录 |
+| iPromoter-2L | 第五章对比讨论用，需查原文与公开指标 | 待检索 |
+| 工具类引用 | scikit-learn 1.9.1、PyTorch 2.15.0、Biopython 1.88、pandas 3.1.2、NumPy 2.4.6、Streamlit 1.68.0、Matplotlib 3.11.2、logomaker 0.8.7（版本号即论文实验环境表内容） | 版本已定，标准引用条目待补 |
+
+### B. 已固定的实验事实（论文中直接引用，不得改动）
+
+- 坐标体系：EPDnew SGA 第 3 列为 TSS 的 1-based 坐标，经 BED 交叉验证与 UCSC API 逐碱基比对（2/2 一致）确认
+- 窗口定义：TSS 上游 250 bp、下游 50 bp，共 300 bp；负链取反向互补
+- 坐标验证证据：chr1 全部 2923 个 TSS 偏移扫描，Inr 共识（YYANWYY）在规范位置 offset -2 富集约 13 倍（2.6% vs 背景 0.2%）；TATA-box（TATAAA）在起点 -33..-31 处命中 3.3%—3.6%（背景约 0.2%）——可作为"数据构建正确性验证"写入第三章
+- 数据集规模：59075 条（正 29478 / 负 29597），按染色体划分 train 23923 / val 16326 / test 18826；随机种子 42（构建）与 43（随机划分）
+- GC 匹配残差：负样本均值 0.531 vs 正样本 0.612（中位数 0.540 vs 0.623，P90 0.680 vs 0.763），原因是基因组高 GC 区域稀少——第五章讨论 GC 混淆因素时使用
+- 清洗统计：全局精确去重 121 条，残留标签不平衡 119 条（0.4%）
+- 运行环境：Windows、Python 3.11.18、CPU 训练（torch 2.15.0+cpu）
+
+### C. 可直接入论文的图表（已生成）
+
+| 文件 | 论文用途 |
+| ---- | -------- |
+| results/figures/gc_distribution.png | 第三章：正负样本 GC 分布对比 |
+| results/metrics/dataset_stats.json | 第三章：数据集统计表数据源 |
+| data/processed/build_log.txt | 第三章：构建过程可追溯记录 |
+| scripts/validate_window_extraction.py | 第三/四章：验证方法描述素材 |
+
+### D. 写作前待检索清单
+
+1. EPDnew 与 EPD 数据库的规范引用条目（Nucleic Acids Res 数据库专刊）
+2. iPromoter-2L 原文及其报告的人类启动子指标（第五章对比）
+3. K-mer + SVM 识别启动子的代表性文献 1—2 篇（绪论相关工作）
+4. CNN 用于启动子识别的代表性文献 1—2 篇（绪论相关工作）
+5. 数据泄漏对基因组分类任务影响的文献（支撑 E6 实验的动机，建议搜 "chromosome-wise split" 或 "leakage genomic deep learning"）
+6. TATA-box / Inr 共识序列的权威出处（第二章理论基础）
+7. 福州大学本科毕业论文格式：图表编号、参考文献著录格式（GB/T 7714）细则
+
+## 2026-12-05：数据集构建完成（提前完成）
+
+### 产出
+
+- data/processed/dataset.tsv：59075 条样本（正 29478 / 负 29597），全库序列长度均为 300 bp
+- data/splits/split_by_chromosome.tsv 与 split_random.tsv（train 23923 / val 16326 / test 18826，随机种子 42 与 43）
+- data/processed/train|val|test.fasta（按染色体划分）
+- results/figures/gc_distribution.png、results/metrics/dataset_stats.json、data/processed/build_log.txt
+
+### 构建规则摘要
+
+- 正样本：EPDnew v006 全部 29598 个 TSS，窗口 -250/+50，负链取反向互补，无越界或 N 超限丢弃
+- 负样本：同基因组随机采样，位于启动子屏蔽区（TSS ±250bp 合并区间）之外，GC 分位数配对（候选池 24 倍），1:1 配额
+- 清洗：全局精确去重（含跨标签）去除 121 条；残留标签不平衡 119 条（0.4%），不做强制平衡
+- 划分：chr1-7 训练、chr8-14 验证、chr15-22/X/Y 测试
+
+### 数据质量与已知局限
+
+- 随机抽检 12 条（正负各 6，跨 9 条染色体）按坐标重新提取比对，12/12 一致
+- GC 匹配残差：负样本均值 0.531 vs 正样本 0.612（中位数 0.540 vs 0.623）。原因：随机基因组中高 GC 区域稀少，分位数配对无法覆盖最高 GC 的正样本尾部。该残差将如实写入论文；模型可能部分依赖 GC 组成，第五章结果分析需结合 Motif 回收结果讨论
+
+### 开发过程中发现并修复的缺陷
+
+1. NCBI 登录号映射错误：23/24 号写成了 chr23/chr24，丢失 chrX/chrY 全部 1113 个 TSS（首版构建即暴露，输出中"跳过 chr23/chr24"提示定位）
+2. 正样本记录循环误用外层循环变量 name，会导致全部正样本名称相同（代码审查发现）
+3. GC 分箱匹配策略在高 GC 箱位无候选，回退随机补齐导致均值 0.417 与目标 0.612 严重偏离；改为分位数配对并将候选池从 3 倍扩至 24 倍
+4. 临时脚本中 + 链窗口切片 off-by-one（详见 12/4 记录），正式模块统一使用 genomic_interval() 保证 1-based 闭区间一致
+
+## 2026-12-04：数据关键路径验证（提前开始并完成）
+
+### 已完成
+
+1. hg38.chromFa.tar.gz（938 MB）下载完成，tar 完整性验证通过（456 个染色体文件无截断；官方未提供该文件 md5，以 tar 全量读取作为完整性依据）。下载中断过两次，均通过断点续传恢复。
+2. 解压 chr1.fa（242 MB）、chr17.fa（81 MB）至 data/raw/genome/chroms/；压缩包内成员带 ./chroms/ 前缀。
+3. 编写 scripts/validate_window_extraction.py，对 6 个 TSS（chr1 五个 + chr17 一个，含 + 链与 - 链）提取 -250/+50 窗口：长度与字符校验全部 PASS；其中 2 个位点与 UCSC API 返回序列逐碱基比对完全一致。
+4. 统计级验证（chr1 全部 2923 个 TSS，偏移扫描）：
+   - Inr 共识（YYANWYY）在 offset -2 处命中 2.6%，背景约 0.2%，峰值恰为共识序列的规范位置（-2..+4）。
+   - TATA-box（TATAAA）在起点 -33..-31 处命中 3.3%—3.6%，背景约 0.2%，符合经典 -28 中心位置。
+   - 结论：坐标体系、链方向处理、窗口位置全部验证正确，-250/+50 窗口参数确认，写入 config.yaml 的默认值成立。
+5. 经验教训：临时脚本 + 链窗口切片曾出现 off-by-one（写成 tss+50 导致窗口 301bp），核对验证脚本 genomic_interval 后修正；窗口计算一律以 1-based 闭区间 [tss-up, tss+down-1] 为准。
+
+### 12/4 收尾状态
+
+数据关键路径验证全部通过，可进入 12/5 批量样本构建。批量提取脚本将复用 validate 脚本中的切片与链处理逻辑。
+
 ## 2026-12-03：项目初始化与数据方案确认
 
 ### 已完成
@@ -28,6 +119,13 @@
 - 正样本来源锁定：Hs_EPDnew_006_hg38.sga，许可证 CC BY 4.0。
 - 参考基因组锁定：UCSC hg38.chromFa.tar.gz（938 MB，2014-01 版，与 EPDnew 2013 版 GRCh38 同一组装，坐标一致），下载中。
 - 后续 pip 安装一律走清华 PyPI 镜像（-i https://pypi.tuna.tsinghua.edu.cn/simple），避免国际链路超时。
+
+### 依赖安装结果
+
+- 首次 pip 安装被沙箱拦截（环境目录 D:\conda_envs 不在沙箱可写范围），改非沙箱执行后成功。
+- 全部依赖安装完毕并验证导入：biopython 1.88、numpy 2.4.6、pandas 3.1.2、scikit-learn 1.9.1、torch 2.15.0+cpu（无 CUDA，符合 CPU 方案）、streamlit 1.68.0、logomaker 0.8.7、pytest 9.2.0。
+- 注意：pandas 安装到了 3.x 版本，API 与 2.x 有差异，编写数据处理代码时以 3.x 文档为准。
+- Scripts 目录不在 PATH 的警告无影响，统一用 `D:\conda_envs\dna-ef\python.exe -m xxx` 方式调用。
 
 ### 明日（12/4）待办
 
