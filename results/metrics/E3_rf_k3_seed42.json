@@ -1,0 +1,65 @@
+{
+  "experiment": "E3",
+  "model": "rf",
+  "features": "3-mer frequency",
+  "n_features": 64,
+  "seed": 42,
+  "split_method": "chromosome",
+  "split_file": "data\\splits\\split_by_chromosome.tsv",
+  "dataset_file": "data/processed/dataset.tsv",
+  "n_train": 23923,
+  "n_val": 16326,
+  "n_test": 18826,
+  "params": {
+    "n_estimators": 500,
+    "n_jobs": -1
+  },
+  "train_seconds": 5.05,
+  "model_path": "models\\random_forest\\rf_k3_seed42.joblib",
+  "val_metrics": {
+    "accuracy": 0.7931520274408919,
+    "precision": 0.8546995835812017,
+    "recall": 0.7054130354731803,
+    "f1": 0.7729137246990787,
+    "roc_auc": 0.8630730611719519,
+    "mcc": 0.5952820775993972,
+    "confusion_matrix": [
+      [
+        7202,
+        977
+      ],
+      [
+        2400,
+        5747
+      ]
+    ],
+    "n_samples": 16326,
+    "n_positive": 8147
+  },
+  "test_metrics": {
+    "accuracy": 0.7583129714225008,
+    "precision": 0.7969574285363759,
+    "recall": 0.6917261207539134,
+    "f1": 0.7406225059856345,
+    "roc_auc": 0.8237007244079096,
+    "mcc": 0.5210178186980047,
+    "confusion_matrix": [
+      [
+        7780,
+        1655
+      ],
+      [
+        2895,
+        6496
+      ]
+    ],
+    "n_samples": 18826,
+    "n_positive": 9391
+  },
+  "environment": {
+    "python": "3.11.18",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26200-SP0"
+  }
+}

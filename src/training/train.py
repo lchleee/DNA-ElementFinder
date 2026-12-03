@@ -1,0 +1,158 @@
+# -*- coding: utf-8 -*-
+"""传统机器学习模型训练入口（SVM / Random Forest，k-mer 特征）。
+
+用法示例：
+    python -m src.training.train --model svm --k 3 --seed 42
+    python -m src.training.train --model rf  --k 4 --seed 42
+
+实验编号约定：E1=SVM+3mer, E2=SVM+4mer, E3=RF+3mer, E4=RF+4mer。
+输出：
+    models/{svm|random_forest}/{model}_k{k}_seed{seed}.joblib
+    results/metrics/{exp}_{model}_k{k}_seed{seed}.json
+    results/figures/roc_{exp}_{model}_k{k}_seed{seed}.png
+"""
+
+from __future__ import annotations
+
+import argparse
+import time
+from pathlib import Path
+
+import joblib
+import numpy as np
+import pandas as pd
+import sklearn
+import yaml
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import SVC
+
+from src.evaluation.metrics import compute_metrics, environment_info, plot_roc, save_metrics
+from src.features.kmer import build_kmer_matrix
+
+REPO = Path(__file__).resolve().parents[2]
+DATASET_TSV = REPO / "data" / "processed" / "dataset.tsv"
+SPLIT_FILES = {
+    "chromosome": REPO / "data" / "splits" / "split_by_chromosome.tsv",
+    "random": REPO / "data" / "splits" / "split_random.tsv",
+}
+METRICS_DIR = REPO / "results" / "metrics"
+FIGURES_DIR = REPO / "results" / "figures"
+MODELS_DIR = REPO / "models"
+
+EXPERIMENT_NO = {("svm", 3): "E1", ("svm", 4): "E2", ("rf", 3): "E3", ("rf", 4): "E4"}
+
+
+def load_data(split_file: Path) -> tuple[pd.DataFrame, dict[str, str]]:
+    df = pd.read_csv(DATASET_TSV, sep="\t", dtype={"sequence": str})
+    split_df = pd.read_csv(split_file, sep="\t")
+    split_map = dict(zip(split_df["id"], split_df["split"]))
+    return df, split_map
+
+
+def train_model(model_name: str, cfg: dict, seed: int, X_train, y_train):
+    if model_name == "svm":
+        params = cfg["training"]["svm"]
+        clf = SVC(kernel=params["kernel"], C=params["C"], random_state=seed, cache_size=500)
+    elif model_name == "rf":
+        params = cfg["training"]["rf"]
+        clf = RandomForestClassifier(
+            n_estimators=params["n_estimators"],
+            n_jobs=params["n_jobs"],
+            random_state=seed,
+        )
+    else:
+        raise ValueError(f"未知模型: {model_name}")
+    t0 = time.time()
+    clf.fit(X_train, y_train)
+    return clf, time.time() - t0
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="k-mer + SVM/RF 训练与评估")
+    parser.add_argument("--model", choices=["svm", "rf"], required=True)
+    parser.add_argument("--k", type=int, required=True, choices=[3, 4])
+    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--split", default="chromosome",
+                        help="chromosome | random（E6 对照用）")
+    args = parser.parse_args()
+
+    cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
+    seed = args.seed if args.seed is not None else cfg["training"]["seeds"][0]
+    exp = EXPERIMENT_NO[(args.model, args.k)] + (
+        "" if args.split == "chromosome" else f"_{args.split}"
+    )
+    tag = f"{exp}_{args.model}_k{args.k}_seed{seed}" + (
+        "" if args.split == "chromosome" else f"_{args.split}"
+    )
+
+    df, split_map = load_data(SPLIT_FILES[args.split])
+    df = df[df["id"].map(split_map).notna()].reset_index(drop=True)
+    splits = df["id"].map(split_map)
+    print(f"[1] 数据加载：共 {len(df)} 条（train={int((splits=='train').sum())}, "
+          f"val={int((splits=='val').sum())}, test={int((splits=='test').sum())}）")
+
+    print(f"[2] 提取 {args.k}-mer 特征（{4 ** args.k} 维）...")
+    t0 = time.time()
+    feats = build_kmer_matrix(df["sequence"].tolist(), args.k)
+    print(f"    特征矩阵 {feats.shape}，耗时 {time.time() - t0:.1f}s")
+
+    tr = (splits == "train").to_numpy()
+    va = (splits == "val").to_numpy()
+    te = (splits == "test").to_numpy()
+    y = df["label"].to_numpy()
+    X_tr, y_tr = feats[tr], y[tr]
+    X_va, y_va = feats[va], y[va]
+    X_te, y_te = feats[te], y[te]
+
+    print(f"[3] 训练 {args.model.upper()}（seed={seed}）...")
+    clf, train_seconds = train_model(args.model, cfg, seed, X_tr, y_tr)
+    print(f"    训练耗时 {train_seconds:.1f}s")
+
+    if args.model == "svm":
+        score_va, score_te = clf.decision_function(X_va), clf.decision_function(X_te)
+        pred_va, pred_te = score_va >= 0, score_te >= 0
+    else:
+        prob_va = clf.predict_proba(X_va)[:, 1]
+        prob_te = clf.predict_proba(X_te)[:, 1]
+        score_va, score_te = prob_va, prob_te
+        pred_va, pred_te = prob_va >= 0.5, prob_te >= 0.5
+
+    m_val = compute_metrics(y_va, pred_va, score_va)
+    m_test = compute_metrics(y_te, pred_te, score_te)
+    print("[4] 验证集指标：", {k: round(v, 4) for k, v in m_val.items() if isinstance(v, float)})
+    print("    测试集指标：", {k: round(v, 4) for k, v in m_test.items() if isinstance(v, float)})
+
+    model_dir = MODELS_DIR / ("svm" if args.model == "svm" else "random_forest")
+    model_dir.mkdir(parents=True, exist_ok=True)
+    model_path = model_dir / f"{args.model}_k{args.k}_seed{seed}.joblib"
+    joblib.dump(clf, model_path)
+
+    params = (cfg["training"]["svm"] if args.model == "svm" else cfg["training"]["rf"])
+    record = {
+        "experiment": exp,
+        "model": args.model,
+        "features": f"{args.k}-mer frequency",
+        "n_features": int(4 ** args.k),
+        "seed": seed,
+        "split_method": args.split,
+        "split_file": str(SPLIT_FILES[args.split].relative_to(REPO)),
+        "dataset_file": "data/processed/dataset.tsv",
+        "n_train": int(tr.sum()),
+        "n_val": int(va.sum()),
+        "n_test": int(te.sum()),
+        "params": params,
+        "train_seconds": round(train_seconds, 2),
+        "model_path": str(model_path.relative_to(REPO)),
+        "val_metrics": m_val,
+        "test_metrics": m_test,
+        "environment": environment_info(),
+    }
+    metrics_path = METRICS_DIR / f"{tag}.json"
+    save_metrics(record, metrics_path)
+    plot_roc(y_te, score_te, f"{exp}: {args.model.upper()} + {args.k}-mer (test)",
+             FIGURES_DIR / f"roc_{tag}.png")
+    print(f"[5] 已保存：模型 {model_path.name}，指标 {metrics_path.name}，ROC 图 roc_{tag}.png")
+
+
+if __name__ == "__main__":
+    main()

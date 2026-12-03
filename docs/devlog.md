@@ -26,6 +26,9 @@
 - GC 匹配残差：负样本均值 0.531 vs 正样本 0.612（中位数 0.540 vs 0.623，P90 0.680 vs 0.763），原因是基因组高 GC 区域稀少——第五章讨论 GC 混淆因素时使用
 - 清洗统计：全局精确去重 121 条，残留标签不平衡 119 条（0.4%）
 - 运行环境：Windows、Python 3.11.18、CPU 训练（torch 2.15.0+cpu）
+- SVM 基线测试集结果（seed 42，按染色体划分）：E1 3-mer Acc 0.7650 / F1 0.7508 / AUC 0.8355 / MCC 0.5330；E2 4-mer Acc 0.7769 / F1 0.7653 / AUC 0.8492 / MCC 0.5560；4-mer 全面占优
+- RF 基线测试集结果（seed 42，按染色体划分）：E3 3-mer Acc 0.7583 / AUC 0.8237 / MCC 0.5210；E4 4-mer Acc 0.7544 / AUC 0.8254 / MCC 0.5143；RF 全面低于同特征 SVM
+- RF 特征重要性 top5（3-mer）：GCG/CGC/CGG/CCG/TCG，全部含 CG 二核苷酸，前 5 合计约 24%——第五章讨论 CpG 密度 vs 调控基序的关键证据
 
 ### C. 可直接入论文的图表（已生成）
 
@@ -35,6 +38,12 @@
 | results/metrics/dataset_stats.json | 第三章：数据集统计表数据源 |
 | data/processed/build_log.txt | 第三章：构建过程可追溯记录 |
 | scripts/validate_window_extraction.py | 第三/四章：验证方法描述素材 |
+| results/figures/roc_E1_svm_k3_seed42.png | 第四章：E1 SVM+3-mer 测试集 ROC |
+| results/figures/roc_E2_svm_k4_seed42.png | 第四章：E2 SVM+4-mer 测试集 ROC |
+| results/metrics/E1_svm_k3_seed42.json、E2_svm_k4_seed42.json | 第四章：E1/E2 指标表数据源（含参数、耗时、环境） |
+| results/figures/roc_E3_rf_k3_seed42.png、roc_E4_rf_k4_seed42.png | 第四章：E3/E4 RF 测试集 ROC |
+| results/metrics/E3_rf_k3_seed42.json、E4_rf_k4_seed42.json | 第四章：E3/E4 指标表数据源 |
+| results/metrics/rf_feature_importance.json | 第五章：RF 特征重要性 top k-mer 分析素材 |
 
 ### D. 写作前待检索清单
 
@@ -45,6 +54,61 @@
 5. 数据泄漏对基因组分类任务影响的文献（支撑 E6 实验的动机，建议搜 "chromosome-wise split" 或 "leakage genomic deep learning"）
 6. TATA-box / Inr 共识序列的权威出处（第二章理论基础）
 7. 福州大学本科毕业论文格式：图表编号、参考文献著录格式（GB/T 7714）细则
+
+## 2026-12-07：Random Forest 训练完成（提前开始并完成）
+
+### 产出
+
+- 模型：models/random_forest/rf_k{3,4}_seed42.joblib（n_estimators=500，n_jobs=-1）
+- 指标：results/metrics/E3_rf_k3_seed42.json、E4_rf_k4_seed42.json
+- ROC 图：results/figures/roc_E3_rf_k3_seed42.png、roc_E4_rf_k4_seed42.png
+- 特征重要性：results/metrics/rf_feature_importance.json（各 k 取 top20）
+
+### 实验结果（测试集，按染色体划分，seed 42）
+
+| 实验 | 模型 | 特征 | Acc | Prec | Rec | F1 | ROC-AUC | MCC | 训练耗时 |
+| ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
+| E3 | RF(500 树) | 3-mer 64 维 | 0.7583 | 0.7970 | 0.6917 | 0.7406 | 0.8237 | 0.5210 | 5.1s |
+| E4 | RF(500 树) | 4-mer 256 维 | 0.7544 | 0.7976 | 0.6803 | 0.7343 | 0.8254 | 0.5143 | 7.1s |
+
+### RF 特征重要性分析（论文第五章核心素材）
+
+- 3-mer top5：GCG(0.0752)、CGC(0.0615)、CGG(0.0450)、CCG(0.0351)、TCG(0.0242)——前 5 名合计约 24%，且全部含 CG 二核苷酸
+- 4-mer top5：CGCG(0.0322)、GCGG(0.0267)、CCGC(0.0242)、GCGC(0.0232)、GGCG(0.0225)——同样以 CpG 相关 k-mer 为主
+- 解读须谨慎：CpG 相关 k-mer 区分力强，一方面符合启动子富含 CpG（尤其 CpG island 相关启动子）的生物学先验；另一方面与 GC 匹配残差（负样本 GC 均值 0.531 vs 正样本 0.612）方向一致，模型可能部分依赖 GC 组成本身。论文第五章应结合 Motif 回收结果（E5 saliency 是否回收 TATA/Inr 等具体基序）讨论"模型学到的是 CpG 密度还是调控基序"
+
+### 四组传统 ML 对比结论
+
+- SVM 略优于 RF（4-mer：SVM MCC 0.5560 vs RF 0.5143）；RF 对 k 不敏感甚至 4-mer 略降，可能是高维稀疏频率下树模型分裂增益被稀释
+- 训练成本极低（RF 5—7s），适合作为课程论文的快速基线与消融对象
+
+## 2026-12-06：K-mer 特征与 SVM 训练完成（提前开始并完成）
+
+### 产出
+
+- src/features/kmer.py：3-mer（64 维）/4-mer（256 维）频率向量，向量化实现；含 N 的 k-mer 不计入分母；配套 tests/test_kmer.py（5 项单测通过）
+- src/evaluation/metrics.py：六项指标 + 混淆矩阵 + ROC 曲线统一口径，所有模型共用
+- src/training/train.py：训练入口，支持 svm/rf × k=3/4 × 任意 seed × chromosome/random 划分（random 留给 E6）
+- 模型：models/svm/svm_k{3,4}_seed42.joblib
+- 指标：results/metrics/E1_svm_k3_seed42.json、E2_svm_k4_seed42.json
+- ROC 图：results/figures/roc_E1_svm_k3_seed42.png、roc_E2_svm_k4_seed42.png
+
+### 实验结果（测试集，按染色体划分，seed 42）
+
+| 实验 | 模型 | 特征 | Acc | Prec | Rec | F1 | ROC-AUC | MCC | 训练耗时 |
+| ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
+| E1 | SVM(rbf,C=1) | 3-mer 64 维 | 0.7650 | 0.7968 | 0.7098 | 0.7508 | 0.8355 | 0.5330 | 15.8s |
+| E2 | SVM(rbf,C=1) | 4-mer 256 维 | 0.7769 | 0.8049 | 0.7294 | 0.7653 | 0.8492 | 0.5560 | 47.1s |
+
+### 初步分析（论文第五章素材）
+
+- 4-mer 全面优于 3-mer（MCC +0.023，AUC +0.014），符合预期：二核苷酸级上下文（如 CpG）信息更丰富，代价是训练时间约 3 倍
+- 传统 ML 基线（MCC 约 0.53—0.56）为 E5 的 1D CNN 提供了明确超越目标
+- SVM 使用 decision_function 分数计算 AUC（无概率输出），可靠性图阶段需注意分数非概率
+
+### 开发过程中发现并修复的缺陷
+
+1. train.py 划分文件名写错（split_chromosome.tsv），实际为 split_by_chromosome.tsv——首次运行即暴露，改为显式文件名映射表 SPLIT_FILES
 
 ## 2026-12-05：数据集构建完成（提前完成）
 
