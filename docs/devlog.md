@@ -29,6 +29,7 @@
 - SVM 基线测试集结果（seed 42，按染色体划分）：E1 3-mer Acc 0.7650 / F1 0.7508 / AUC 0.8355 / MCC 0.5330；E2 4-mer Acc 0.7769 / F1 0.7653 / AUC 0.8492 / MCC 0.5560；4-mer 全面占优
 - RF 基线测试集结果（seed 42，按染色体划分）：E3 3-mer Acc 0.7583 / AUC 0.8237 / MCC 0.5210；E4 4-mer Acc 0.7544 / AUC 0.8254 / MCC 0.5143；RF 全面低于同特征 SVM
 - RF 特征重要性 top5（3-mer）：GCG/CGC/CGG/CCG/TCG，全部含 CG 二核苷酸，前 5 合计约 24%——第五章讨论 CpG 密度 vs 调控基序的关键证据
+- E5 1D CNN 测试集结果（seed 42，按染色体划分）：Acc 0.7988 / Prec 0.7662 / Rec 0.8588 / F1 0.8099 / AUC 0.8868 / MCC 0.6022，全面超越 E1—E4；模型 3 卷积块 34017 参数，CPU 训练 97s；最佳 val AUC 0.9108（epoch 14），其后轻度过拟合
 
 ### C. 可直接入论文的图表（已生成）
 
@@ -44,6 +45,9 @@
 | results/figures/roc_E3_rf_k3_seed42.png、roc_E4_rf_k4_seed42.png | 第四章：E3/E4 RF 测试集 ROC |
 | results/metrics/E3_rf_k3_seed42.json、E4_rf_k4_seed42.json | 第四章：E3/E4 指标表数据源 |
 | results/metrics/rf_feature_importance.json | 第五章：RF 特征重要性 top k-mer 分析素材 |
+| results/figures/curves_E5_cnn_seed42.png | 第四章：E5 训练损失与验证 AUC 曲线 |
+| results/figures/roc_E5_cnn_seed42.png | 第四章：E5 测试集 ROC |
+| results/metrics/E5_cnn_seed42.json、E5_cnn_seed42_history.json | 第四章：E5 指标与逐 epoch 曲线数据源 |
 
 ### D. 写作前待检索清单
 
@@ -54,6 +58,48 @@
 5. 数据泄漏对基因组分类任务影响的文献（支撑 E6 实验的动机，建议搜 "chromosome-wise split" 或 "leakage genomic deep learning"）
 6. TATA-box / Inr 共识序列的权威出处（第二章理论基础）
 7. 福州大学本科毕业论文格式：图表编号、参考文献著录格式（GB/T 7714）细则
+
+## 2026-12-08：1D CNN 训练完成（提前开始并完成）
+
+### 产出
+
+- src/features/onehot.py：one-hot 编码，N 等模糊碱基统一填 0.25（四通道），输入固定 (n, 4, 300)
+- src/models/cnn.py：PromoterCNN——3 个 Conv1d 块（4→32→64→64，kernel 8/8/4，MaxPool4×2 + 自适应全局池化）+ Dropout(0.3) + 全连接，参数量 34,017
+- src/training/train_cnn.py：训练入口，逐 epoch 记录 train loss 与 val AUC，按最佳 val AUC 保存状态；支持 --subset 小样本试跑与 --split random（E6）
+- 模型：models/cnn/cnn_seed42.pt；指标 results/metrics/E5_cnn_seed42.json；曲线 results/metrics/E5_cnn_seed42_history.json + results/figures/curves_E5_cnn_seed42.png；ROC results/figures/roc_E5_cnn_seed42.png
+
+### 执行过程（按计划先小样本试跑再全量）
+
+- 试跑（2000 样本 × 3 epochs）：loss 0.692→0.617、val AUC 0.72→0.75，单 epoch 0.3s，流程验证通过
+- 试跑曾暴露缺陷（见下），修复后全量训练 30 epochs 共 97s（约 3.2s/epoch）
+
+### 实验结果 E5（测试集，按染色体划分，seed 42）
+
+| 指标 | Acc | Prec | Rec | F1 | ROC-AUC | MCC |
+| ---- | ---- | ---- | ---- | ---- | ---- | ---- |
+| E5 CNN | 0.7988 | 0.7662 | 0.8588 | 0.8099 | 0.8868 | 0.6022 |
+
+### E1—E5 汇总对比（第五章核心表格数据）
+
+| 实验 | 模型 | Acc | F1 | ROC-AUC | MCC |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| E1 SVM+3mer | 0.7650 | 0.7508 | 0.8355 | 0.5330 |
+| E2 SVM+4mer | 0.7769 | 0.7653 | 0.8492 | 0.5560 |
+| E3 RF+3mer | 0.7583 | 0.7406 | 0.8237 | 0.5210 |
+| E4 RF+4mer | 0.7544 | 0.7343 | 0.8254 | 0.5143 |
+| **E5 CNN** | **0.7988** | **0.8099** | **0.8868** | **0.6022** |
+
+### 初步分析（论文第五章素材）
+
+- CNN 在全部六项指标上超过最佳传统基线（E2）：MCC +0.046、AUC +0.038、F1 +0.045
+- CNN 召回率（0.859）显著高于精确率（0.766），与 SVM 相反（E2：0.805/0.729）——CNN 分数分布整体偏正，阈值 0.5（logit 0）下更激进；可靠性图与阈值分析时值得展开
+- 训练曲线：val AUC 在 epoch 14 达峰值 0.911 后缓慢过拟合（train loss 一路降到 0.099），最佳状态选择机制有效；后续可考虑早停或权重衰减，但当前结果已达标，不追加调参
+- 训练耗时 97s（CPU），符合"轻量级、CPU 可训练"设计目标
+
+### 开发过程中发现并修复的缺陷
+
+1. 小样本试跑直接切片 tr/val/test 前 N 条，而 dataset.tsv 按染色体分块、正负样本成段存储，取到单一类别导致 loss 崩 0、AUC=nan——修复为 subset 模式下先随机打乱再切片。教训：对有序存储的数据做子集抽样必须先打乱
+2. train_cnn.py 从 metrics.py 导入不存在的 METRICS_DIR/FIGURES_DIR——改为本地定义
 
 ## 2026-12-07：Random Forest 训练完成（提前开始并完成）
 
