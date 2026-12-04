@@ -59,6 +59,7 @@
 | results/figures/saliency_examples.png | 第五章：典型样本梯度显著性图（含假阳性形态对比） |
 | results/figures/logo_saliency.png | 第五章：高置信正样本聚合 Logo（与 TATA/Inr 期望位置对比） |
 | results/figures/motif_enrichment.png、results/metrics/saliency_motif_summary.json | 第五章：Motif 回收富集统计（阴性结果，含位置匹配对照口径） |
+| main.py、tests/test_cli.py | 第四章：软件实现（CLI 接口设计、输入校验策略、错误处理与测试覆盖描述素材） |
 
 ### D. 写作前待检索清单
 
@@ -69,6 +70,37 @@
 5. 数据泄漏对基因组分类任务影响的文献（支撑 E6 实验的动机，建议搜 "chromosome-wise split" 或 "leakage genomic deep learning"）
 6. TATA-box / Inr 共识序列的权威出处（第二章理论基础）
 7. 福州大学本科毕业论文格式：图表编号、参考文献著录格式（GB/T 7714）细则
+
+## 2026-12-11：CLI 预测工具完成（提前开始并完成）
+
+### 产出
+
+- main.py：argparse 子命令 `predict`，--input FASTA / --model {svm,rf,cnn} / --k {3,4} / --output CSV
+  - FASTA 校验：文件不存在、空文件、序列在首头之前、空序列、非法碱基字符（仅允许 ACGTN，报错列出具体字符）、长度≠300 bp 拒绝（提示窗口约定上游 250/下游 50）
+  - 模型加载：seed42 染色体划分版本；文件缺失时报友好错误并附训练命令提示（如 svm/rf 提示 `python -m src.training.train --model svm --k {k} --seed 42`）
+  - 分数口径：SVM 输出 margin（阈值 0），RF/CNN 输出概率（阈值 0.5）；k 从模型特征数反推（4^k），避免与文件名约定脱节
+  - CSV 列：id,length,score,prediction
+- tests/test_cli.py：13 个用例（FASTA 解析 7 类错误场景 + 模型缺失提示 + svm/rf/cnn 真实模型端到端 + 缺 --k 校验 + infer_k 回环），全部通过（9.7s）
+- 错误处理统一走 CliError → main 捕获后 stderr 输出并返回退出码 2
+
+### 冒烟验证（真实命令行）
+
+- CNN：TATA+GC 富集 300 bp 序列 → score 0.9923，判定启动子
+- SVM 4-mer：同序列 → margin -0.649，判定非启动子（两模型分歧属正常，分数口径不同）
+- 非法字符/长度 322/301 bp 场景均正确拦截并提示，退出码 2
+
+### 12/12 UI 模板决策（已与用户确认）
+
+- **选定方案**：用户提供的《界面.md》——StyleKit「Islamic Geometric」改造版（Modern BioTech 方向），非官方/社区 Streamlit 模板
+- 设计基准：深蓝 #1A3A5C（导航/主按钮）、象牙白 #F5ECD7（页面背景）、香槟金 #C9A74E（少量强调）、森林绿 #2D7D46（Promoter 状态）、绛红 #8B2332（错误）、纯白卡片；DNA 序列用 JetBrains Mono；背景几何纹理透明度 5%–10%；禁止大面积金色、荧光色、虚假统计数字
+- 页面结构：顶部导航 + 左侧深蓝导航栏（Dashboard / DNA Prediction / Sequence Analysis / Prediction History / About）+ 右侧内容区，覆盖计划要求的七个功能区域（介绍、序列输入、模型选择、预测结果、解释性展示、结果下载、方法说明）
+- Streamlit 落地适配要点（12/12 开发注意）：
+  1. 深蓝侧边栏导航用 streamlit-option-menu（唯一新增第三方依赖）+ 自定义 CSS 改配色；不重构为多文件多页
+  2. 字体经 Google Fonts / st.markdown CSS 注入，JetBrains Mono 仅用于序列展示块
+  3. 置信度只显示模型真实输出（SVM 显示 margin 并注明口径），禁止编造 92.6% 式数字（符合界面.md 禁令 8）
+  4. 解释性展示区复用 src/interpretation/saliency.py 对预测序列实时算 saliency（CPU 单条样本开销可忽略）
+  5. 历史记录用 st.session_state 保存本次会话预测记录即可，不做持久化（课程项目范围控制）
+  6. 开发顺序按界面.md 第九节：全局样式 + Dashboard → Prediction + Results → 其余页面统一优化
 
 ## 2026-12-10：Saliency 与 Motif 回收分析完成（提前开始并完成）
 
