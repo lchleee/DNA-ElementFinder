@@ -14,7 +14,7 @@
     "kernel": "rbf",
     "C": 1.0
   },
-  "train_seconds": 15.83,
+  "train_seconds": 14.39,
   "model_path": "models\\svm\\svm_k3_seed42.joblib",
   "val_metrics": {
     "accuracy": 0.7993384785005513,

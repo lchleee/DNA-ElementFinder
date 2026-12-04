@@ -124,7 +124,8 @@ def main() -> None:
 
     model_dir = MODELS_DIR / ("svm" if args.model == "svm" else "random_forest")
     model_dir.mkdir(parents=True, exist_ok=True)
-    model_path = model_dir / f"{args.model}_k{args.k}_seed{seed}.joblib"
+    split_suffix = "" if args.split == "chromosome" else f"_{args.split}"
+    model_path = model_dir / f"{args.model}_k{args.k}_seed{seed}{split_suffix}.joblib"
     joblib.dump(clf, model_path)
 
     params = (cfg["training"]["svm"] if args.model == "svm" else cfg["training"]["rf"])

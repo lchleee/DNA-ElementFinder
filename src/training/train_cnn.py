@@ -158,7 +158,8 @@ def main() -> None:
 
     # ---- 保存 ----
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    model_path = MODELS_DIR / f"cnn_seed{args.seed}.pt"
+    split_suffix = "" if args.split == "chromosome" else f"_{args.split}"
+    model_path = MODELS_DIR / f"cnn_seed{args.seed}{split_suffix}.pt"
     torch.save({"state_dict": best_state, "arch": "PromoterCNN",
                 "config": {"dropout": 0.3, "seq_len": cfg["data"]["sequence_length"]}},
                model_path)

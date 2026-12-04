@@ -30,6 +30,9 @@
 - RF 基线测试集结果（seed 42，按染色体划分）：E3 3-mer Acc 0.7583 / AUC 0.8237 / MCC 0.5210；E4 4-mer Acc 0.7544 / AUC 0.8254 / MCC 0.5143；RF 全面低于同特征 SVM
 - RF 特征重要性 top5（3-mer）：GCG/CGC/CGG/CCG/TCG，全部含 CG 二核苷酸，前 5 合计约 24%——第五章讨论 CpG 密度 vs 调控基序的关键证据
 - E5 1D CNN 测试集结果（seed 42，按染色体划分）：Acc 0.7988 / Prec 0.7662 / Rec 0.8588 / F1 0.8099 / AUC 0.8868 / MCC 0.6022，全面超越 E1—E4；模型 3 卷积块 34017 参数，CPU 训练 97s；最佳 val AUC 0.9108（epoch 14），其后轻度过拟合
+- 多种子稳定性（E1—E5 × seeds 42/7/2026）：E5 MCC 0.6280±0.0230、AUC 0.8948±0.0070，下界仍高于全部传统基线均值；SVM 三种子完全一致（确定性），RF std < 0.001
+- E6 泄漏量化（random − chromosome）：全部模型正膨胀，ΔMCC 从 E1 的 +0.048 递增到 E5 的 +0.081——模型越强，随机划分高估越严重；注意随机划分训练集同时翻倍，膨胀混合泄漏与数据量两因素（论文须注明）
+- 校准结论（ECE）：RF+3mer 最佳 0.0223；CNN 最差 0.0884 且平均预测概率 0.563 偏乐观，直接当概率使用会高估置信度；SVM 经 Platt 校准后 0.034—0.037 接近 RF
 
 ### C. 可直接入论文的图表（已生成）
 
@@ -48,6 +51,10 @@
 | results/figures/curves_E5_cnn_seed42.png | 第四章：E5 训练损失与验证 AUC 曲线 |
 | results/figures/roc_E5_cnn_seed42.png | 第四章：E5 测试集 ROC |
 | results/metrics/E5_cnn_seed42.json、E5_cnn_seed42_history.json | 第四章：E5 指标与逐 epoch 曲线数据源 |
+| results/figures/roc_combined_E1_E5.png | 第四章：E1—E5 合并 ROC 图（按染色体划分 seed 42） |
+| results/metrics/summary_multiseed.json | 第四章：多种子均值±标准差表数据源 |
+| results/metrics/summary_e6_leakage.json | 第五章：E6 数据泄漏量化表数据源 |
+| results/figures/reliability_E1_E5.png、results/metrics/reliability.json | 第五章：可靠性图与 ECE 分析素材 |
 
 ### D. 写作前待检索清单
 
@@ -58,6 +65,60 @@
 5. 数据泄漏对基因组分类任务影响的文献（支撑 E6 实验的动机，建议搜 "chromosome-wise split" 或 "leakage genomic deep learning"）
 6. TATA-box / Inr 共识序列的权威出处（第二章理论基础）
 7. 福州大学本科毕业论文格式：图表编号、参考文献著录格式（GB/T 7714）细则
+
+## 2026-12-09：对比评价与增强实验完成（提前开始并完成）
+
+### 产出
+
+- scripts/summarize_experiments.py：多种子汇总 + E6 泄漏对照 + 合并 ROC 一键生成
+- scripts/plot_reliability.py：可靠性图与 ECE 分析（SVM 经 Platt 校准）
+- 汇总数据：results/metrics/summary_multiseed.json、summary_e6_leakage.json、reliability.json
+- 图：results/figures/roc_combined_E1_E5.png、reliability_E1_E5.png
+- 模型命名修复：随机划分模型不再覆盖染色体划分同名文件（cnn_seed42_random.pt 等）
+
+### 多种子结果（E1—E5 各 3 种子 42/7/2026，测试集 MCC）
+
+| 实验 | MCC mean±std | ROC-AUC mean±std | 备注 |
+| ---- | ---- | ---- | ---- |
+| E1 SVM+3mer | 0.5330±0.0000 | 0.8355±0.0000 | SVC 确定性，三种子完全一致 |
+| E2 SVM+4mer | 0.5560±0.0000 | 0.8492±0.0000 | 同上 |
+| E3 RF+3mer | 0.5218±0.0008 | 0.8237±0.0002 | 波动极小 |
+| E4 RF+4mer | 0.5139±0.0004 | 0.8249±0.0005 | 同上 |
+| E5 1D CNN | 0.6280±0.0230 | 0.8948±0.0070 | 波动最大但均值仍全面领先 |
+
+- 结论（第五章素材）：传统 ML 对种子不敏感（结论稳定）；CNN 虽有 ±0.02 级 MCC 波动，但其下界（0.602）仍高于全部传统基线的均值，"CNN 优于 k-mer 基线"的结论在种子扰动下稳健
+
+### E6 数据泄漏对照（random − chromosome，测试集）
+
+| 实验 | ΔAcc | ΔF1 | ΔAUC | ΔMCC |
+| ---- | ---- | ---- | ---- | ---- |
+| E1 | — | +0.0196 | +0.0302 | +0.0475 |
+| E2 | — | +0.0225 | +0.0306 | +0.0481 |
+| E3 | — | +0.0265 | +0.0340 | +0.0592 |
+| E4 | — | +0.0275 | +0.0352 | +0.0656 |
+| E5 | — | +0.0381 | +0.0353 | **+0.0809** |
+
+- 随机划分全线虚高；表达能力越强的模型膨胀越大（CNN MCC 虚高 0.081），符合泄漏放大模型容量效应的预期
+- 诚实性说明（论文须写）：随机划分同时把训练集从 23923 扩到 47260，膨胀量混合了"同染色体序列泄漏"与"训练数据翻倍"两个因素；按染色体划分的保守结果才是泛化性能的诚实估计。E6 的价值在于证明：若只报告随机划分，会系统性高估模型（尤其 CNN）的泛化能力
+
+### 可靠性图与校准（测试集，seed 42）
+
+| 模型 | ECE | 平均预测概率 | 备注 |
+| ---- | ---- | ---- | ---- |
+| E1 SVM+3mer(Platt) | 0.0372 | 0.5074 | 验证集拟合 Platt 缩放 |
+| E2 SVM+4mer(Platt) | 0.0343 | 0.5052 | 同上 |
+| E3 RF+3mer | **0.0223** | 0.5105 | 全场最佳校准 |
+| E4 RF+4mer | 0.0389 | 0.5143 | |
+| E5 1D CNN | 0.0884 | 0.5633 | 最差校准，整体偏乐观 |
+
+- 分析（第五章素材）：CNN 分数整体向正类偏移（与 E5 召回 0.859 > 精确率 0.766 的现象一致），直接把 CNN 输出当概率会高估启动子置信度；实际部署阈值应高于 0.5 或做温度缩放。RF 概率校准最好，SVM 经 Platt 后接近 RF
+
+### 开发过程中发现并修复的缺陷
+
+1. **模型文件覆盖事故**：E6 随机划分训练沿用了与染色体划分相同的模型文件名（如 cnn_seed42.pt），5 个 seed42 染色体模型被覆盖。已修复命名逻辑（随机划分加 _random 后缀）并全部重跑恢复；SVM/RF/CNN 恢复后指标与原始记录逐位一致，同时证明三类训练在固定数据+种子下完全确定、可复现
+2. 批处理生成文件名含双重 _random（E1_random_..._random），与汇总脚本预期不符——重命名 8 个文件后重跑汇总
+3. scripts/ 直接运行时 src 不在 sys.path——脚本头部统一加 REPO 路径引导
+4. 首版批处理中 3 个 CNN 任务误用 train.py 入口（--model 缺失报错），停止后修正为 train_cnn 重发
 
 ## 2026-12-08：1D CNN 训练完成（提前开始并完成）
 

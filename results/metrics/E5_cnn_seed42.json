@@ -17,7 +17,7 @@
     "dropout": 0.3,
     "n_parameters": 34017
   },
-  "train_seconds": 96.6,
+  "train_seconds": 146.8,
   "model_path": "models\\cnn\\cnn_seed42.pt",
   "best_val_auc": 0.91079,
   "history_file": "results\\metrics\\E5_cnn_seed42_history.json",
