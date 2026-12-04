@@ -33,6 +33,7 @@
 - 多种子稳定性（E1—E5 × seeds 42/7/2026）：E5 MCC 0.6280±0.0230、AUC 0.8948±0.0070，下界仍高于全部传统基线均值；SVM 三种子完全一致（确定性），RF std < 0.001
 - E6 泄漏量化（random − chromosome）：全部模型正膨胀，ΔMCC 从 E1 的 +0.048 递增到 E5 的 +0.081——模型越强，随机划分高估越严重；注意随机划分训练集同时翻倍，膨胀混合泄漏与数据量两因素（论文须注明）
 - 校准结论（ECE）：RF+3mer 最佳 0.0223；CNN 最差 0.0884 且平均预测概率 0.563 偏乐观，直接当概率使用会高估置信度；SVM 经 Platt 校准后 0.034—0.037 接近 RF
+- Saliency/Motif 回收（12/10）：模型判定依据集中于 -50..+50 核心启动子区；Logo 全局 GC 主导 + TATA 位置 A 堆积峰；位置匹配对照下三种已知基序回收均不富集（0.76—1.10 倍）——"模型依赖 CpG 组成而非精确共识基序"的证据链由 RF 重要性、GC 残差、Logo、富集统计四方面构成，第五章核心讨论素材
 
 ### C. 可直接入论文的图表（已生成）
 
@@ -55,6 +56,9 @@
 | results/metrics/summary_multiseed.json | 第四章：多种子均值±标准差表数据源 |
 | results/metrics/summary_e6_leakage.json | 第五章：E6 数据泄漏量化表数据源 |
 | results/figures/reliability_E1_E5.png、results/metrics/reliability.json | 第五章：可靠性图与 ECE 分析素材 |
+| results/figures/saliency_examples.png | 第五章：典型样本梯度显著性图（含假阳性形态对比） |
+| results/figures/logo_saliency.png | 第五章：高置信正样本聚合 Logo（与 TATA/Inr 期望位置对比） |
+| results/figures/motif_enrichment.png、results/metrics/saliency_motif_summary.json | 第五章：Motif 回收富集统计（阴性结果，含位置匹配对照口径） |
 
 ### D. 写作前待检索清单
 
@@ -65,6 +69,43 @@
 5. 数据泄漏对基因组分类任务影响的文献（支撑 E6 实验的动机，建议搜 "chromosome-wise split" 或 "leakage genomic deep learning"）
 6. TATA-box / Inr 共识序列的权威出处（第二章理论基础）
 7. 福州大学本科毕业论文格式：图表编号、参考文献著录格式（GB/T 7714）细则
+
+## 2026-12-10：Saliency 与 Motif 回收分析完成（提前开始并完成）
+
+### 产出
+
+- src/interpretation/saliency.py：梯度显著性（importance = |∂logit/∂x × x| 对 4 通道求和）、带符号贡献（Logo 用）
+- src/interpretation/motifs.py：TATAAA / BRE（[GC]{3}CGCC）/ Inr（YYANWYY）正则与富集计算
+- scripts/saliency_analysis.py：一键分析，全部 18826 条测试样本，总耗时 10.2s
+- 图：results/figures/saliency_examples.png（4 条典型样本）、logo_saliency.png（top500 高分正样本聚合）、motif_enrichment.png
+- 数据：results/metrics/saliency_motif_summary.json
+
+### 典型样本 Saliency 形态（saliency_examples.png）
+
+- 四条样本（TATA+ 高分正 p=1.000、TATA- 高分正 p=1.000、假阳性负 p=0.999、中位正 p=0.960）重要性均集中在核心启动子区 -50..+50，上游 -250..-50 几乎无贡献
+- TATA+ 样本在 -31..-26（TATA 期望区）出现明确局部峰；假阳性负样本的重要性分布形态与正样本高度相似——解释了其被误判（TSS 邻域 GC 信号相似）
+
+### Saliency 聚合 Logo（logo_saliency.png，top500 高分正样本）
+
+- 全局由 G/C 主导，尤其 -20..-10 与 +8..+20 出现成串 C/G 堆积——与 RF 特征重要性（CpG k-mer）互相印证
+- 在 TATA 规范位置 -31..-26 出现明显的 A 堆积峰（.soft TATA 样信号）；TSS -1/0 处有 C 峰，但 Inr 共识（YYANWYY）模式不清晰
+
+### Motif 富集统计（每样本重要性 top50 位置 vs 两种对照）
+
+| 基序 | 高贡献命中率 | 随机对照 | 倍数(随机) | 位置匹配对照 | 倍数(位置匹配) |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| TATAAA | 0.021 | 0.035 | 0.604 | 0.025 | 0.873 |
+| BRE | 0.253 | 0.301 | 0.842 | 0.230 | 1.103 |
+| Inr(YYANWYY) | 0.199 | 0.388 | 0.513 | 0.261 | 0.762 |
+
+- **核心结论（阴性结果，如实报告）**：即使消除位置偏好混淆（位置匹配对照从 top50 位置的总体边缘分布抽样），CNN 高贡献位置对三种已知核心启动子基序的回收仍不富集（BRE 1.10 接近 1，TATAAA 0.87、Inr 0.76 均小于 1）
+- 与 Logo/RF 证据链拼合后的解释：模型主要依赖 GC/CpG 组成与 TSS 邻域的碱基偏好（含 TATA 位点的 A 堆积这类"软化"信号），而非精确匹配共识基序。精确 TATAAA 在正样本 300bp 内频率本身仅 4.8%（负样本 5.4%），模型不可能靠它做主要判据
+- 方法论素材：首版仅用均匀随机对照得到 0.5—0.8 的倍数，经排查属位置偏好混淆（显著性集中于 TSS 邻域而对照铺满全窗），补充位置匹配对照后才可下结论——该排查过程本身可写入论文，体现评价严谨性
+
+### 开发过程中发现并修复的缺陷
+
+1. saliency_analysis.py 首版 docstring 有乱码字符；已修正
+2. Motif 富集首版对照存在位置偏好混淆（见上），补充位置匹配对照为最终口径
 
 ## 2026-12-09：对比评价与增强实验完成（提前开始并完成）
 

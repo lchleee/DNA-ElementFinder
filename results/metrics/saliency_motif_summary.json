@@ -1,0 +1,38 @@
+{
+  "model": "E5 1D CNN (cnn_seed42.pt, chromosome split)",
+  "n_test": 18826,
+  "saliency_definition": "|d(logit)/d(input) × input| summed over 4 channels",
+  "top_k_positions": 50,
+  "control": "random 50 positions per sample (seed 42)",
+  "logo_samples": "top 500 positives by predicted probability",
+  "motif_results": {
+    "TATAAA": {
+      "high_contrib_hit_rate": 0.0215,
+      "random_control_hit_rate": 0.0355,
+      "fold_enrichment_vs_random": 0.604,
+      "position_matched_control_hit_rate": 0.0246,
+      "fold_enrichment_vs_position_matched": 0.873,
+      "freq_in_positives_300bp": 0.048,
+      "freq_in_negatives_300bp": 0.0542
+    },
+    "BRE": {
+      "high_contrib_hit_rate": 0.2533,
+      "random_control_hit_rate": 0.3009,
+      "fold_enrichment_vs_random": 0.842,
+      "position_matched_control_hit_rate": 0.2296,
+      "fold_enrichment_vs_position_matched": 1.103,
+      "freq_in_positives_300bp": 0.4977,
+      "freq_in_negatives_300bp": 0.2205
+    },
+    "Inr_YYANWYY": {
+      "high_contrib_hit_rate": 0.1989,
+      "random_control_hit_rate": 0.3875,
+      "fold_enrichment_vs_random": 0.513,
+      "position_matched_control_hit_rate": 0.261,
+      "fold_enrichment_vs_position_matched": 0.762,
+      "freq_in_positives_300bp": 0.4303,
+      "freq_in_negatives_300bp": 0.5359
+    }
+  },
+  "elapsed_seconds": 10.2
+}
