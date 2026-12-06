@@ -1,0 +1,158 @@
+# DNA-ElementFinder
+
+基于机器学习与深度学习的人类启动子（promoter）序列识别工具：以 EPDnew v006 实验验证 TSS 与 UCSC hg38 参考基因组构建数据集，系统对比 k-mer + SVM / Random Forest 与轻量级 1D CNN 三类模型，并提供 CLI 与 Web 两种预测入口及 Saliency 可解释性分析。
+
+![DNA-ElementFinder Web 界面演示](docs/assets/demo.gif)
+
+## 项目解决的问题
+
+启动子是基因转录起始的核心调控区域，其序列识别是功能基因组学的基础任务。本项目回答三个问题：
+
+1. 在同一起始数据上，传统机器学习（k-mer 频率 + SVM/RF）与轻量级 1D CNN 的性能差距有多大；
+2. 评价协议（按染色体划分 vs 随机划分）对结论的影响有多大——即数据泄漏会系统性高估多少；
+3. 模型实际依据什么做判断——是 CpG/GC 组成，还是 TATA、Inr 等精确共识基序（Saliency 与 Motif 回收给出可解释性证据，含阴性结果）。
+
+## 核心功能
+
+- **一键复现**：`scripts/run_all_experiments.py` 从原始数据到最终指标表共 34 步，一条命令复现全部实验
+- **三种预测模型**：SVM（RBF）、Random Forest（k-mer 频率特征）、PromoterCNN（3 卷积块，34,017 参数，CPU 约 97s 完成训练）
+- **CLI 预测工具**：FASTA 输入、六类非法输入校验、CSV 结果输出、模型缺失友好提示
+- **Web 工作台**：Streamlit 四栏界面，集成预测、逐碱基 Saliency 着色、碱基组成统计、会话历史与结果下载
+- **可解释性分析**：梯度 Saliency 图、聚合序列 Logo、Motif 富集统计（含位置匹配对照）
+- **完整的评价体系**：六项指标（Acc/Prec/Rec/F1/AUC/MCC）、多种子稳定性、数据泄漏对照（E6）、可靠性图与 ECE 校准分析
+- **自动化测试**：18 个 pytest 用例覆盖 CLI 校验与 k-mer 特征
+
+## 技术栈
+
+| 类别 | 组件 |
+| ---- | ---- |
+| 语言与环境 | Python 3.11（CPU 训练，无需 GPU） |
+| 传统机器学习 | scikit-learn（SVM、Random Forest）、joblib |
+| 深度学习 | PyTorch（CPU 版） |
+| 数据处理 | Biopython、pandas、NumPy |
+| 可视化 | Matplotlib、logomaker、plotly |
+| Web 界面 | Streamlit 1.68.0、streamlit-option-menu |
+| 测试 | pytest |
+
+完整版本锁定见 [requirements.txt](requirements.txt)。
+
+## 环境要求与安装
+
+- Windows / Linux / macOS，Python 3.11
+- 无 GPU 要求，全部实验在 CPU 上完成
+
+```bash
+# 1. 创建虚拟环境（以 conda 为例）
+conda create -n dna-ef python=3.11
+conda activate dna-ef
+
+# 2. 安装依赖（PyTorch 使用 CPU 版索引）
+pip install -r requirements.txt
+# 若 CPU 版 torch 未被上面命令正确安装，请单独执行：
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+## 数据获取与预处理
+
+原始数据体积大且需核对再分发许可，**不入仓库**，按以下方式获取后放入 `data/raw/`：
+
+```bash
+mkdir -p data/raw/genome/chroms
+
+# 1. EPDnew 人类启动子注释（1.1 MB，CC BY 4.0）
+curl -o data/raw/Hs_EPDnew_006_hg38.sga \
+  https://epd.expasy.org/ftp/epdnew/H_sapiens/006/Hs_EPDnew_006_hg38.sga
+
+# 2. UCSC hg38 参考基因组（938 MB，支持断点续传）
+curl -C - -o hg38.chromFa.tar.gz \
+  https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chromFa.tar.gz
+tar -xzf hg38.chromFa.tar.gz && mv chroms/*.fa data/raw/genome/chroms/
+```
+
+预处理（正样本 -250/+50 共 300 bp 窗口，负链取反向互补；负样本按 GC 分位数配对随机采样；去重清洗；chr1-7 训练 / chr8-14 验证 / 其余测试）：
+
+```bash
+python -m src.data.preprocess
+```
+
+产出 `data/processed/dataset.tsv`（59,075 条：正 29,478 / 负 29,597）、划分清单、GC 分布图与构建日志。仓库中已附带按染色体划分的 train/val/test FASTA，可跳过数据构建直接训练。
+
+## 模型训练
+
+```bash
+# 传统 ML（E1-E4）：--model svm|rf，--k 3|4
+python -m src.training.train --model svm --k 4 --seed 42
+python -m src.training.train --model rf  --k 3 --seed 42
+
+# 1D CNN（E5）
+python -m src.training.train_cnn --seed 42
+
+# 或一条命令复现全部 34 步（数据构建 + 30 次训练 + 3 项分析）
+python scripts/run_all_experiments.py
+# 已有 dataset.tsv 时：python scripts/run_all_experiments.py --skip-data
+```
+
+训练产物：模型文件在 `models/`（已被 .gitignore 排除，需自行训练生成），指标 JSON 在 `results/metrics/`，曲线与 ROC 图在 `results/figures/`。
+
+## FASTA 预测示例
+
+输入 FASTA 中每条序列必须为 300 bp（对应 TSS 上游 250 / 下游 50 的预测窗口）：
+
+```bash
+# 使用 CNN 模型预测并输出 CSV
+python main.py predict --input queries.fasta --model cnn --output result.csv
+
+# 使用 SVM 4-mer 模型（SVM 输出 margin 分数，阈值 0；RF/CNN 输出概率，阈值 0.5）
+python main.py predict --input queries.fasta --model svm --k 4
+```
+
+输出 CSV 包含 `id,length,score,prediction` 四列。程序对文件不存在、空文件、非法碱基、长度不等于 300 等场景给出明确错误提示；模型文件缺失时会附上对应训练命令。
+
+## Web 页面启动方式
+
+```bash
+streamlit run app.py --server.port 8601
+```
+
+浏览器访问 `http://localhost:8601`。页面包含工作台（序列输入、三模型预测、逐碱基着色、历史记录）、PROMOTER LAB（数据与方法说明）、SALIENCY LAB（可解释性方法与结论）等区域，每页附使用免责声明。
+
+## 实验结果
+
+测试集（按染色体划分，seed 42，18,826 条样本）：
+
+| 实验 | 模型 | Accuracy | F1 | ROC-AUC | MCC |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+| E1 | SVM + 3-mer | 0.7650 | 0.7508 | 0.8355 | 0.5330 |
+| E2 | SVM + 4-mer | 0.7769 | 0.7653 | 0.8492 | 0.5560 |
+| E3 | RF + 3-mer | 0.7583 | 0.7406 | 0.8237 | 0.5210 |
+| E4 | RF + 4-mer | 0.7544 | 0.7343 | 0.8254 | 0.5143 |
+| **E5** | **1D CNN** | **0.7988** | **0.8099** | **0.8868** | **0.6022** |
+
+主要结论：
+
+- **CNN 全面领先**：E5 在全部六项指标上超过最佳传统基线（E2）；多种子（42/7/2026）下 E5 MCC 0.6280±0.0230，下界仍高于全部传统基线均值
+- **数据泄漏量化（E6）**：随机划分相对按染色体划分全线虚高，ΔMCC 从 E1 的 +0.048 递增到 E5 的 +0.081——模型越强，随机划分高估越严重
+- **校准差异**：RF 概率校准最佳（ECE 0.022），CNN 最差（0.088）且整体偏乐观，直接当概率使用会高估置信度
+- **可解释性（含阴性结果）**：RF 特征重要性 top5 全部含 CG 二核苷酸；Saliency 重要性集中于 TSS 邻域 -50..+50；位置匹配对照下 TATAAA/BRE/Inr 三种已知基序均不富集（0.76—1.10 倍）。证据链表明模型主要依赖 CpG/GC 组成与 TSS 邻域碱基偏好，而非精确共识基序
+
+完整图表见 `results/figures/`（合并 ROC、训练曲线、可靠性图、Saliency 示例、Logo、Motif 富集），指标数据见 `results/metrics/`，实验过程详情见 [docs/devlog.md](docs/devlog.md)。
+
+## 已知限制
+
+1. **模型文件不入仓库**（RF 单个约 240 MB），使用 CLI 或 Web 前需先执行训练
+2. **GC 残差**：负样本 GC 均值 0.531 vs 正样本 0.612，分位数配对无法覆盖高 GC 尾部，模型可能部分依赖 GC 组成本身（已通过 Motif 回收对照验证并如实报告）
+3. **CNN 校准偏差**：输出概率整体偏高，实际部署建议提高判定阈值或做温度缩放
+4. **E6 膨胀量混合因素**：随机划分同时使训练集翻倍，泄漏效应与数据量效应未完全解耦
+5. **界面技术债**：5 处 canvas 组件依赖 Streamlit 已标记弃用的 `st.components.v1.html` API，requirements.txt 锁定 streamlit==1.68.0，迁移方案见 devlog 待办
+6. 仅支持人类 hg38 的 300 bp 窗口输入，未做多物种或可变窗口泛化
+
+## 参考文献与数据来源
+
+- **EPDnew 数据库**：Dreos R, et al. Eukaryotic promoter database. *Nucleic Acids Research*（hsEPDnew v006，29,598 个启动子，GRCh38/hg38，CC BY 4.0 许可）。下载：<https://epd.expasy.org/ftp/epdnew/H_sapiens/006/>
+- **参考基因组**：UCSC hg38（GRCh38，GCA_000001405.15）。下载：<https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/>
+- **对比工具**：iPromoter-2L（多物种启动子识别工具，用于论文讨论对比）
+- **工具链**：scikit-learn、PyTorch、Streamlit、Biopython、logomaker 等版本信息见 requirements.txt
+
+## 许可证
+
+本项目代码以 [MIT License](LICENSE) 发布。所引用的 EPDnew 数据遵循 CC BY 4.0 许可，使用时须注明出处；UCSC 基因组数据的许可说明见其官方页面。

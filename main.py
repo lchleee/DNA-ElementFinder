@@ -45,14 +45,15 @@ class CliError(Exception):
 
 # ---------- 输入读取与校验 ----------
 
-def read_fasta(path: Path) -> list[tuple[str, str]]:
-    """解析 FASTA，返回 [(id, sequence)]。校验文件存在、格式与碱基合法性。"""
-    if not path.exists():
-        raise CliError(f"输入文件不存在: {path}")
+def parse_fasta_text(text: str) -> list[tuple[str, str]]:
+    """解析 FASTA 文本，返回 [(id, sequence)]。校验格式与碱基合法性。
+
+    与 read_fasta 共用，供 CLI 与 Streamlit 页面复用（校验规则单一来源）。
+    """
     records: list[tuple[str, str]] = []
     cur_id: str | None = None
     chunks: list[str] = []
-    for lineno, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for lineno, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if not line:
             continue
@@ -68,7 +69,7 @@ def read_fasta(path: Path) -> list[tuple[str, str]]:
     if cur_id is not None:
         records.append((cur_id, "".join(chunks)))
     if not records:
-        raise CliError("FASTA 中没有找到任何序列（文件为空或缺少 '>' 头）")
+        raise CliError("FASTA 中没有找到任何序列（内容为空或缺少 '>' 头）")
 
     for seq_id, seq in records:
         if not seq:
@@ -84,6 +85,13 @@ def read_fasta(path: Path) -> list[tuple[str, str]]:
                 f"（本项目窗口为 TSS 上游 250 / 下游 50，请先截取窗口再预测）"
             )
     return records
+
+
+def read_fasta(path: Path) -> list[tuple[str, str]]:
+    """解析 FASTA 文件。校验文件存在后委托 parse_fasta_text。"""
+    if not path.exists():
+        raise CliError(f"输入文件不存在: {path}")
+    return parse_fasta_text(path.read_text(encoding="utf-8"))
 
 
 # ---------- 模型加载 ----------

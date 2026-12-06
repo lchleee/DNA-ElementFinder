@@ -3,7 +3,11 @@ numpy>=1.26
 pandas>=2.1
 scikit-learn>=1.4
 matplotlib>=3.8
-streamlit>=1.31
+streamlit==1.68.0
+# 锁定 1.68.0（本项目实测版本）：界面有 5 处 canvas 组件依赖 st.components.v1.html，
+# 该 API 已被 Streamlit 标记弃用；答辩期间不升级，答辩后再评估迁移（见 docs/devlog.md 待办）。
+streamlit-option-menu>=0.3
+plotly>=5.18
 pyyaml>=6.0
 joblib>=1.3
 logomaker>=0.8

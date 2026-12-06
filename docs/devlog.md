@@ -1,5 +1,11 @@
 # DNA-ElementFinder 开发日志
 
+## 待办 / 已知技术债（答辩后处理）
+
+- [ ] **`st.components.v1.html` 弃用迁移**：界面共 5 处 canvas 组件（主螺旋、迷你螺旋、双波形、历史柱状图）依赖该 API。Streamlit 日志持续提示 `will be removed after 2026-06-01`；当前 1.68.0 仍可用、功能正常，仅日志告警，故**答辩期间不迁移**。
+  - 迁移时需改用 `st.html(..., unsafe_allow_javascript=True)`，并把组件内 `html,body{...}`、`canvas{...}`、`.callout`/`.pill` 等全局选择器改为唯一前缀的作用域样式（否则会污染主页面），随后回归 OVERVIEW / PROMOTER LAB / SALIENCY LAB / HISTORY 四页。
+  - 现状兜底：`requirements.txt` 已锁定 `streamlit==1.68.0`（本项目实测版本），避免重装环境时拉到移除该 API 的版本。
+
 ## 附：论文写作素材索引（持续更新）
 
 > 本区块集中记录写论文时需要引用、核对和检索的内容，按用途分类，写作时直接从这里查。
@@ -60,6 +66,8 @@
 | results/figures/logo_saliency.png | 第五章：高置信正样本聚合 Logo（与 TATA/Inr 期望位置对比） |
 | results/figures/motif_enrichment.png、results/metrics/saliency_motif_summary.json | 第五章：Motif 回收富集统计（阴性结果，含位置匹配对照口径） |
 | main.py、tests/test_cli.py | 第四章：软件实现（CLI 接口设计、输入校验策略、错误处理与测试覆盖描述素材） |
+| scripts/run_all_experiments.py | 第四章：一键复现（可复现性声明素材） |
+| app.py、docs/assets/demo.gif | 第四章：Web 界面与操作演示（界面设计依据 genome-map.html） |
 
 ### D. 写作前待检索清单
 
@@ -70,6 +78,40 @@
 5. 数据泄漏对基因组分类任务影响的文献（支撑 E6 实验的动机，建议搜 "chromosome-wise split" 或 "leakage genomic deep learning"）
 6. TATA-box / Inr 共识序列的权威出处（第二章理论基础）
 7. 福州大学本科毕业论文格式：图表编号、参考文献著录格式（GB/T 7714）细则
+
+## 2026-12-13：测试与仓库整理
+
+### 全量测试记录
+
+- 环境：`D:\conda_envs\dna-ef\python.exe -m pytest tests -v`（pytest 9.2.0，Python 3.11.18）
+- 结果：**18 passed in 9.10s**，0 失败 0 跳过
+  - tests/test_cli.py：13 项（FASTA 解析 7 类错误场景、模型缺失提示、svm/rf/cnn 真实模型端到端、缺 --k 校验、infer_k 回环）
+  - tests/test_kmer.py：5 项（词表顺序与规模、频率归一、N 忽略、简单计数、批量矩阵）
+
+### 仓库整理产出
+
+- README.md：覆盖需求说明书 11.2 节全部 14 项内容，顶部为 docs/assets/demo.gif；实验结果表与结论引自素材索引 B 区块已固定事实
+- LICENSE：MIT
+- 推送前检查结论：已跟踪最大文件为 data/processed/train.fasta（7.8MB），远低于 GitHub 100MB 限制；模型大文件（RF 单个约 240MB）已由 .gitignore 排除；对已跟踪与待提交文件扫描 api key/token/secret/密码/本机绝对路径等敏感串，无命中
+
+## 2026-12-12：Web 界面重做完成 + 一键复现脚本（提前开始并完成）
+
+### Web 界面（genome-map 深空 HUD 版）
+
+- 设计基准：用户提供的 `界面/genome-map.html`（CRETA X GENOME MAP 代码版，744 行），配色/字体/面板 token 与 canvas 动画（主螺旋/迷你螺旋/双波形/历史条形图）经 st.components.v1.html 原样移植；三处螺旋标注改为启动子语义（UPSTREAM -250..0 / CORE PROMOTER -50..+50 / DOWNSTREAM 0..+50）
+- 单页四栏工作台 + 三个子页：PROMOTER LAB（项目介绍/数据与方法/基准表/关键发现）、SALIENCY LAB（方法与 Motif 结论）、HISTORY（会话记录）
+- **导航实现踩坑**：首版在顶栏组件 iframe 内用 JS 改父页 query params——沙箱 srcdoc iframe 无父页导航权限（`Failed to set the 'search' property on 'Location'`，点击静默失败）。改用 streamlit-option_menu（组件协议 postMessage 通信）+ 暗色主题样式对齐顶栏后可靠；教训：Streamlit 组件内与宿主页交互必须走组件协议，不能直接操作 parent DOM
+- 功能全接真数据：AI ANALYTICS 读真实指标；输入→预测（CNN/SVM/RF）→结果卡片（徽章/置信度/逐碱基着色）→CSV 下载；COMPOSITION 碱基组成条；HISTORY 实时统计；每页免责声明
+- 预测执行块置于 HISTORY 面板渲染之前（同一次重跑内计数即时刷新）
+- **四栏底对齐的排查记录**：Streamlit 在用户面板外套 3–4 层内部容器且内联 `flex:0 1 auto` 掐断弹性链。最终解法：行容器 `align-items:stretch` + 每栏最后一个元素容器及其内部所有"含 .panel 的祖先"强制 `flex:1 1 auto !important; display:flex !important`（选择器 `div:has(.panel)` 后代匹配）。排查用 Playwright 逐层导出节点树定位断点，共 4 轮迭代
+- 其他修复：输入框/selectbox 白底（baseweb CSS + .streamlit/config.toml 暗色主题）、RUN 点击被 textarea rerun 吞掉（点击前延时重试）
+- demo.gif 重录：docs/assets/demo.gif（5 帧 237KB，Playwright + Edge，覆盖工作台/预测结果/历史/实验室页）
+- 验证：pytest 13 项通过；浏览器实测四页渲染 + 端到端预测（p=0.9923 与 CLI 一致）
+
+### 一键复现
+
+- scripts/run_all_experiments.py：34 步（数据构建 + E1-E5×3种子×2划分共 30 次训练 + 3 个分析脚本），支持 --skip-data 与 --dry-run，dry-run 验证通过
+- 保留的可复用资产：main.parse_fasta_text（CLI/页面共用校验）、requirements.txt 含 streamlit-option-menu 与 plotly
 
 ## 2026-12-11：CLI 预测工具完成（提前开始并完成）
 
@@ -89,18 +131,9 @@
 - SVM 4-mer：同序列 → margin -0.649，判定非启动子（两模型分歧属正常，分数口径不同）
 - 非法字符/长度 322/301 bp 场景均正确拦截并提示，退出码 2
 
-### 12/12 UI 模板决策（已与用户确认）
+### 12/12 UI 模板决策
 
-- **选定方案**：用户提供的《界面.md》——StyleKit「Islamic Geometric」改造版（Modern BioTech 方向），非官方/社区 Streamlit 模板
-- 设计基准：深蓝 #1A3A5C（导航/主按钮）、象牙白 #F5ECD7（页面背景）、香槟金 #C9A74E（少量强调）、森林绿 #2D7D46（Promoter 状态）、绛红 #8B2332（错误）、纯白卡片；DNA 序列用 JetBrains Mono；背景几何纹理透明度 5%–10%；禁止大面积金色、荧光色、虚假统计数字
-- 页面结构：顶部导航 + 左侧深蓝导航栏（Dashboard / DNA Prediction / Sequence Analysis / Prediction History / About）+ 右侧内容区，覆盖计划要求的七个功能区域（介绍、序列输入、模型选择、预测结果、解释性展示、结果下载、方法说明）
-- Streamlit 落地适配要点（12/12 开发注意）：
-  1. 深蓝侧边栏导航用 streamlit-option-menu（唯一新增第三方依赖）+ 自定义 CSS 改配色；不重构为多文件多页
-  2. 字体经 Google Fonts / st.markdown CSS 注入，JetBrains Mono 仅用于序列展示块
-  3. 置信度只显示模型真实输出（SVM 显示 margin 并注明口径），禁止编造 92.6% 式数字（符合界面.md 禁令 8）
-  4. 解释性展示区复用 src/interpretation/saliency.py 对预测序列实时算 saliency（CPU 单条样本开销可忽略）
-  5. 历史记录用 st.session_state 保存本次会话预测记录即可，不做持久化（课程项目范围控制）
-  6. 开发顺序按界面.md 第九节：全局样式 + Dashboard → Prediction + Results → 其余页面统一优化
+- **已定稿**：以用户提供的 `界面/genome-map.html`（深空 HUD / 全息基因组风）为设计基准实现，详见上方 12/12 记录
 
 ## 2026-12-10：Saliency 与 Motif 回收分析完成（提前开始并完成）
 
