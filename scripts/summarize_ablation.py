@@ -13,25 +13,34 @@ REPO = Path(__file__).resolve().parents[1]
 M = REPO / "results" / "metrics"
 
 CONDITIONS = {
-    "chromosome": ["E1_svm_k3_seed42.json", "E2_svm_k4_seed42.json",
-                   "E3_rf_k3_seed42.json", "E4_rf_k4_seed42.json", "E5_cnn_seed42.json"],
-    "dinuc": ["E1_dinuc_svm_k3_seed42_dinuc.json", "E2_dinuc_svm_k4_seed42_dinuc.json",
-              "E3_dinuc_rf_k3_seed42_dinuc.json", "E4_dinuc_rf_k4_seed42_dinuc.json",
-              "E5_cnn_seed42_dinuc.json"],
-    "fixed": ["E1_fixed_svm_k3_seed42_fixed.json", "E2_fixed_svm_k4_seed42_fixed.json",
-              "E3_fixed_rf_k3_seed42_fixed.json", "E4_fixed_rf_k4_seed42_fixed.json",
-              "E5_cnn_seed42_fixed.json"],
-    "random": ["E1_svm_k3_seed42_random.json", "E2_svm_k4_seed42_random.json",
-               "E3_rf_k3_seed42_random.json", "E4_rf_k4_seed42_random.json",
-               "E5_cnn_seed42_random.json"],
+    "chromosome": [("E1_svm_k3_seed42.json",), ("E2_svm_k4_seed42.json",),
+                   ("E3_rf_k3_seed42.json",), ("E4_rf_k4_seed42.json",),
+                   ("E5_cnn_seed42.json",)],
+    # 新版 train.py 只保留一个 split 后缀；旧版曾生成 E1_dinuc_svm_k3_seed42_dinuc.json
+    "dinuc": [("E1_svm_k3_seed42_dinuc.json", "E1_dinuc_svm_k3_seed42_dinuc.json"),
+              ("E2_svm_k4_seed42_dinuc.json", "E2_dinuc_svm_k4_seed42_dinuc.json"),
+              ("E3_rf_k3_seed42_dinuc.json", "E3_dinuc_rf_k3_seed42_dinuc.json"),
+              ("E4_rf_k4_seed42_dinuc.json", "E4_dinuc_rf_k4_seed42_dinuc.json"),
+              ("E5_cnn_seed42_dinuc.json",)],
+    "fixed": [("E1_svm_k3_seed42_fixed.json", "E1_fixed_svm_k3_seed42_fixed.json"),
+              ("E2_svm_k4_seed42_fixed.json", "E2_fixed_svm_k4_seed42_fixed.json"),
+              ("E3_rf_k3_seed42_fixed.json", "E3_fixed_rf_k3_seed42_fixed.json"),
+              ("E4_rf_k4_seed42_fixed.json", "E4_fixed_rf_k4_seed42_fixed.json"),
+              ("E5_cnn_seed42_fixed.json",)],
+    "random": [("E1_svm_k3_seed42_random.json",), ("E2_svm_k4_seed42_random.json",),
+               ("E3_rf_k3_seed42_random.json",), ("E4_rf_k4_seed42_random.json",),
+               ("E5_cnn_seed42_random.json",)],
 }
 LABELS = ["E1 SVM+3mer", "E2 SVM+4mer", "E3 RF+3mer", "E4 RF+4mer", "E5 CNN"]
 
 summary: dict = {}
 for cond, files in CONDITIONS.items():
     rows = []
-    for label, f in zip(LABELS, files):
-        rec = json.loads((M / f).read_text(encoding="utf-8"))
+    for label, names in zip(LABELS, files):
+        path = next((M / n for n in names if (M / n).exists()), None)
+        if path is None:
+            raise FileNotFoundError(f"缺少 {cond} 指标文件，候选：{names}")
+        rec = json.loads(path.read_text(encoding="utf-8"))
         te = rec["test_metrics"]
         rows.append({
             "model": label,

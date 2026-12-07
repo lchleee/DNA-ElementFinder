@@ -3,8 +3,10 @@
 
 基序取常用共识（论文第二章须给出处）：
 - TATA-box: TATAAA（位置约 -28 中心）
-- BRE: [GC][GC][GC]CGCC（BREu，TATA 上游 -35 附近）
-- Inr: [CT][CT]A[ACGT]A[CT][CT]（YYANWYY，覆盖 TSS，-2 为共识中心）
+- BRE: SSRCGCC，其中 S=G/C、R=A/G，即 [GC][GC][AG]CGCC
+  （BREu，TATA 上游 -35 附近）
+- Inr: YYANWYY，其中 Y=C/T、N=A/C/G/T、W=A/T，即
+  [CT][CT]A[ACGT][AT][CT][CT]（覆盖 TSS，-2 为共识中心）
 """
 
 from __future__ import annotations
@@ -13,8 +15,8 @@ import re
 
 MOTIFS: dict[str, re.Pattern] = {
     "TATAAA": re.compile("TATAAA"),
-    "BRE": re.compile("[GC][GC][GC]CGCC"),
-    "Inr_YYANWYY": re.compile("[CT][CT]A[ACGT]A[CT][CT]"),
+    "BRE": re.compile("[GC][GC][AG]CGCC"),
+    "Inr_YYANWYY": re.compile("[CT][CT]A[ACGT][AT][CT][CT]"),
 }
 
 

@@ -14,13 +14,13 @@
 
 ## 核心功能
 
-- **一键复现**：`scripts/run_all_experiments.py` 从原始数据到最终指标表共 34 步，一条命令复现全部实验
-- **三种预测模型**：SVM（RBF）、Random Forest（k-mer 频率特征）、PromoterCNN（3 卷积块，34,017 参数，CPU 约 97s 完成训练）
+- **一键复现**：`scripts/run_all_experiments.py` 主实验 34 步；加 `--with-ablation` 追加 A/B 消融 12 步（共 46 步）
+- **三种预测模型**：SVM（RBF）、Random Forest（k-mer 频率特征）、PromoterCNN（3 卷积块，34,017 参数，CPU 约 147s 完成训练）
 - **CLI 预测工具**：FASTA 输入、六类非法输入校验、CSV 结果输出、模型缺失友好提示
 - **Web 工作台**：Streamlit 四栏界面，集成预测、逐碱基 Saliency 着色、碱基组成统计、会话历史与结果下载
 - **可解释性分析**：梯度 Saliency 图、聚合序列 Logo、Motif 富集统计（含位置匹配对照）
 - **完整的评价体系**：六项指标（Acc/Prec/Rec/F1/AUC/MCC）、多种子稳定性、数据泄漏对照（E6）、可靠性图与 ECE 校准分析
-- **自动化测试**：18 个 pytest 用例覆盖 CLI 校验与 k-mer 特征
+- **自动化测试**：18 个 pytest 用例覆盖 CLI 校验与 k-mer 特征（其中 4 个依赖 `models/` 下的已训练模型）
 
 ## 技术栈
 
@@ -69,7 +69,7 @@ curl -C - -o hg38.chromFa.tar.gz \
 tar -xzf hg38.chromFa.tar.gz && mv chroms/*.fa data/raw/genome/chroms/
 ```
 
-预处理（正样本 -250/+50 共 300 bp 窗口，负链取反向互补；负样本按 GC 分位数配对随机采样；去重清洗；chr1-7 训练 / chr8-14 验证 / 其余测试）：
+预处理（正样本 -250/+50 共 300 bp 窗口，负链取反向互补；负样本按 GC 排序做贪心匹配，高 GC 尾部随机回填；去重清洗；chr1-7 训练 / chr8-14 验证 / 其余测试）：
 
 ```bash
 python -m src.data.preprocess
@@ -87,11 +87,13 @@ python -m src.training.train --model rf  --k 3 --seed 42
 # 1D CNN（E5）
 python -m src.training.train_cnn --seed 42
 
-# 或一条命令复现全部 34 步（数据构建 + 30 次训练 + 3 项分析）
+# 主实验 34 步（数据构建 + 30 次训练 + 3 项分析）
 python scripts/run_all_experiments.py
+# 再追加 A/B 消融 12 步，共 46 步
+python scripts/run_all_experiments.py --with-ablation
 # 已有 dataset.tsv 时：python scripts/run_all_experiments.py --skip-data
 
-# 论文 5.8 节的 A/B 消融实验
+# 也可以手动跑论文 5.8 节的 A/B 消融实验
 python scripts/build_ablation_data.py          # 二核苷酸重排数据集 + 固定训练规模划分
 python -m src.training.train --model svm --k 3 --seed 42 --split dinuc --dataset data/processed/dataset_dinuc.tsv
 python -m src.training.train_cnn --seed 42 --split dinuc --dataset data/processed/dataset_dinuc.tsv
@@ -99,7 +101,7 @@ python -m src.training.train --model svm --k 3 --seed 42 --split fixed
 python scripts/summarize_ablation.py
 ```
 
-训练产物：模型文件在 `models/`（已被 .gitignore 排除，需自行训练生成），指标 JSON 在 `results/metrics/`，曲线与 ROC 图在 `results/figures/`。
+训练产物：模型文件在 `models/`（已被 .gitignore 排除，需自行训练生成），指标 JSON 在 `results/metrics/`，曲线与 ROC 图在 `results/figures/`。random/dinuc/fixed 运行的模型与指标文件名带对应 split 后缀，例如 `svm_k3_seed42_random.joblib` 与 `E1_svm_k3_seed42_random.json`。
 
 ## FASTA 预测示例
 
@@ -137,20 +139,20 @@ streamlit run app.py --server.port 8601
 
 主要结论：
 
-- **CNN 全面领先**：E5 在全部六项指标上超过最佳传统基线（E2）；多种子（42/7/2026）下 E5 MCC 0.6280±0.0230，下界仍高于全部传统基线均值
-- **评价协议分解（E6 + B 组）**：随机划分相对按染色体划分全线虚高，同种子配对下 ΔMCC 由 E1 的 +0.048 增至 E5 的 +0.107；固定测试集与训练规模后（B 组，`--split fixed`），差值降到 |ΔMCC| ≤ 0.013，说明虚高主要来自训练集翻倍而非序列泄漏
+- **CNN 主要指标领先**：E5 在 Accuracy、F1、ROC-AUC、MCC、Recall 上超过最佳传统基线（E2）；Precision 为 0.7662，低于 E2 的 0.8049，是五组中最低；多种子（42/7/2026）下 E5 MCC 0.6280±0.0230，下界仍高于全部传统基线均值
+- **评价协议分解（E6 + B 组）**：随机划分相对按染色体划分全线虚高，同种子配对下 ΔMCC 由 E1 的 +0.048 增至 E5 的 +0.107；B 组固定测试集与训练规模（`--split fixed`），但训练池只来自 chr1–14、不含测试染色体位点，差值降到 |ΔMCC| ≤ 0.013，说明差值不由训练池构成解释；泄漏与数据量仍未分离
 - **组成匹配消融（A 组）**：负样本改为二核苷酸重排（组成与 GC 完全相同）后，3-mer 模型 MCC 归零、4-mer 降至 0.36—0.46，CNN 反而升至 0.6776——k-mer 模型主要依赖组成，CNN 依赖序列组织与位置结构（`results/metrics/summary_ablation.json`）
 - **校准差异**：RF 概率校准最佳（ECE 0.022），CNN 最差（0.088）且整体偏乐观，直接当概率使用会高估置信度
-- **可解释性（含阴性结果）**：RF 特征重要性 top5 全部含 CG 二核苷酸；Saliency 重要性集中于 TSS 邻域 -50..+50；位置匹配对照下 TATAAA/BRE/Inr 三种已知基序均不富集（0.76—1.10 倍）。A 组进一步表明，依赖 CpG/GC 组成的主要是 k-mer 基线，CNN 在组成对齐后仍保持判别力
+- **可解释性（含阴性结果）**：RF 特征重要性 top5 全部含 CG 二核苷酸；Saliency 重要性集中于 TSS 邻域 -50..+50；位置匹配对照下 TATAAA/BRE/Inr 三种已知基序均不富集（0.83—1.10 倍）。A 组进一步表明，依赖 CpG/GC 组成的主要是 k-mer 基线，CNN 在组成对齐后仍保持判别力
 
 完整图表见 `results/figures/`（合并 ROC、训练曲线、可靠性图、Saliency 示例、Logo、Motif 富集），指标数据见 `results/metrics/`，实验过程详情见 [docs/devlog.md](docs/devlog.md)。
 
 ## 已知限制
 
 1. **模型文件不入仓库**（RF 单个约 240 MB），使用 CLI 或 Web 前需先执行训练
-2. **GC 残差**：负样本 GC 均值 0.531 vs 正样本 0.612，分位数配对无法覆盖高 GC 尾部，模型可能部分依赖 GC 组成本身（已通过 Motif 回收对照验证并如实报告）
+2. **GC 残差**：负样本 GC 均值 0.531 vs 正样本 0.612。负样本采用按 GC 排序的贪心匹配，高 GC 区间候选耗尽后对 7,031/29,598（23.75%）正样本随机回填，因此残差主要来自回填而非单纯的高 GC 区域稀少；模型可能部分依赖 GC 组成本身（已通过 Motif 回收对照验证并如实报告）
 3. **CNN 校准偏差**：输出概率整体偏高，实际部署建议提高判定阈值或做温度缩放
-4. **E6 膨胀量混合因素**：随机划分同时使训练集翻倍，泄漏效应与数据量效应未完全解耦
+4. **E6 膨胀量混合因素**：随机划分同时使训练集翻倍并引入同染色体近邻；B 组固定了训练规模，但不含测试染色体位点，故泄漏与数据量效应仍未完全解耦
 5. **界面技术债**：5 处 canvas 组件依赖 Streamlit 已标记弃用的 `st.components.v1.html` API，requirements.txt 锁定 streamlit==1.68.0，迁移方案见 devlog 待办
 6. 仅支持人类 hg38 的 300 bp 窗口输入，未做多物种或可变窗口泛化
 

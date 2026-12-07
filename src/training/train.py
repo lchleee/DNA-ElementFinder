@@ -83,12 +83,10 @@ def main() -> None:
 
     cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
     seed = args.seed if args.seed is not None else cfg["training"]["seeds"][0]
-    exp = EXPERIMENT_NO[(args.model, args.k)] + (
-        "" if args.split == "chromosome" else f"_{args.split}"
-    )
-    tag = f"{exp}_{args.model}_k{args.k}_seed{seed}" + (
-        "" if args.split == "chromosome" else f"_{args.split}"
-    )
+    split_suffix = "" if args.split == "chromosome" else f"_{args.split}"
+    exp = EXPERIMENT_NO[(args.model, args.k)] + split_suffix
+    # 文件名只带一次 split 后缀：E1_svm_k3_seed42_random（旧版会生成 ..._random_random）
+    tag = f"{EXPERIMENT_NO[(args.model, args.k)]}_{args.model}_k{args.k}_seed{seed}{split_suffix}"
 
     dataset_path = Path(args.dataset) if args.dataset else DATASET_TSV
     df, split_map = load_data(SPLIT_FILES[args.split], dataset_path)
@@ -130,7 +128,6 @@ def main() -> None:
 
     model_dir = MODELS_DIR / ("svm" if args.model == "svm" else "random_forest")
     model_dir.mkdir(parents=True, exist_ok=True)
-    split_suffix = "" if args.split == "chromosome" else f"_{args.split}"
     model_path = model_dir / f"{args.model}_k{args.k}_seed{seed}{split_suffix}.joblib"
     joblib.dump(clf, model_path)
 

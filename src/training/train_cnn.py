@@ -163,7 +163,8 @@ def main() -> None:
     # ---- 保存 ----
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     split_suffix = "" if args.split == "chromosome" else f"_{args.split}"
-    model_path = MODELS_DIR / f"cnn_seed{args.seed}{split_suffix}.pt"
+    trial_suffix = f"_trial{args.subset}" if args.subset else ""
+    model_path = MODELS_DIR / f"cnn_seed{args.seed}{split_suffix}{trial_suffix}.pt"
     torch.save({"state_dict": best_state, "arch": "PromoterCNN",
                 "config": {"dropout": 0.3, "seq_len": cfg["data"]["sequence_length"]}},
                model_path)
@@ -173,14 +174,16 @@ def main() -> None:
     _plot_curves(history, tag)
 
     record = {
-        "experiment": "E5" if args.split == "chromosome" else "E6_cnn",
+        "experiment": ("E5" if args.split == "chromosome" else
+                       ("E6_cnn" if args.split == "random" else f"E5_{args.split}")),
         "model": "1d_cnn",
         "features": "one-hot (4 channels, N->0.25)",
         "n_features": int(X_all.shape[1] * X_all.shape[2]),
         "seed": args.seed,
         "split_method": args.split,
         "split_file": str(SPLIT_FILES[args.split].relative_to(REPO)),
-        "dataset_file": "data/processed/dataset.tsv",
+        "dataset_file": (str(dataset_path.relative_to(REPO))
+                         if dataset_path.is_relative_to(REPO) else str(dataset_path)),
         "n_train": int(len(tr_idx)), "n_val": int(len(va_idx)), "n_test": int(len(te_idx)),
         "params": {"batch_size": batch_size, "epochs": epochs, "lr": lr,
                    "dropout": 0.3, "n_parameters": count_parameters(model)},

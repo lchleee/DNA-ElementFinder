@@ -15,7 +15,7 @@
     "C": 1.0
   },
   "train_seconds": 76.99,
-  "model_path": "models\\svm\\svm_k3_seed42.joblib",
+  "model_path": "models\\svm\\svm_k3_seed42_random.joblib",
   "val_metrics": {
     "accuracy": 0.7882173692229558,
     "precision": 0.8299319727891157,

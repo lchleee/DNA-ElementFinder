@@ -7,7 +7,6 @@ data:
   window_downstream: 50         # TSS 下游长度 (bp)，12/4 验证后确定
   sequence_length: 300          # 序列总长 = upstream + downstream
   negative_ratio: 1.0           # 负样本与正样本数量比
-  gc_match_tolerance: 0.05      # 负样本 GC 含量匹配容差
   max_n_ratio: 0.05             # 允许的最大 N 碱基比例，超出则丢弃
   random_seed: 42
 

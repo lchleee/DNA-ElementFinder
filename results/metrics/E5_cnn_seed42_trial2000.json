@@ -1,5 +1,5 @@
 {
-  "experiment": "E5",
+  "experiment": "E5_trial2000",
   "model": "1d_cnn",
   "features": "one-hot (4 channels, N->0.25)",
   "n_features": 1200,
@@ -18,7 +18,7 @@
     "n_parameters": 34017
   },
   "train_seconds": 0.9,
-  "model_path": "models\\cnn\\cnn_seed42.pt",
+  "model_path": "models\\cnn\\cnn_seed42_trial2000.pt",
   "best_val_auc": 0.74938,
   "history_file": "results\\metrics\\E5_cnn_seed42_trial2000_history.json",
   "val_metrics": {

@@ -1,5 +1,45 @@
 # DNA-ElementFinder 开发日志
 
+## 2026-12-07：随机命名、模型路径、34 步口径与训练耗时统一
+
+- `src/training/train.py`：`tag` 只保留一个 split 后缀（随机划分生成 `E1_svm_k3_seed42_random.json`，不再生成
+  `E1_random_svm_k3_seed42_random.json`）；`experiment` 字段仍保留 `E1_random` 以便区分；模型路径继续带 `_random`。
+- `src/training/train_cnn.py`：`--subset` 试跑写到 `cnn_seed42_trialN.pt`，不再覆盖正式 `cnn_seed42.pt`；
+  `dataset_file` 按 `--dataset` 实际记录；`experiment` 对 dinuc/fixed 分别记为 `E5_dinuc`/`E5_fixed`。
+- `scripts/summarize_ablation.py`：优先读单后缀文件名，兼容旧的 `E1_dinuc_svm_k3_seed42_dinuc.json` 双后缀文件。
+- `scripts/run_all_experiments.py`：新增 `--with-ablation`，在 34 步主实验后追加 12 步 A/B（数据构建 + 10 次训练 + 汇总），
+  共 46 步；默认行为不变。
+- 8 个 random/A-B JSON 的元数据已修正：random 的 `model_path` 改为带 `_random` 的期望路径；CNN dinuc/fixed 的
+  `experiment`/`dataset_file` 改正；trial2000 的 `model_path` 改为 `cnn_seed42_trial2000.pt`。
+  random 模型文件本身未随仓库分发，需要时按修复后的命名重跑生成。
+- 论文表 5-2 的训练耗时统一为仓库 JSON 实测值：14.4 / 165.3 / 7.4 / 8.0 / 146.8 s；§5.2 的
+  “15.8→47.1”“5.1/7.1”及比例句同步改写，并注明训练耗时为单次实测、受后台负载影响。
+
+## 2026-12-07：三处硬伤修复（B 组表述 / GC 匹配 / 基序正则）
+
+### 1. B 组“固定训练规模”对照
+- 事实：`build_ablation_data.py` 的 `pool` 先排除全部 test id；按染色体划分的 test 是 chr15—chr22/X/Y 的全部 18 826 条，
+  因此 pool 只剩 chr1—chr14 的 40 249 条，train/val 不含任何测试染色体位点。
+- 处理：不改数据与指标；改写论文 5.8.2、5.4、7.1、7.2(3)、摘要、表 5-9 题注/表头与 README，
+  明确 B 组是“非测试染色体内部的 train/val 重排”，只能说明 E6 差值不由训练池构成解释，泄漏与数据量仍未分离。
+
+### 2. 负样本 GC 匹配
+- 事实：`preprocess.py` 实现的是“按 GC 升序的贪心匹配”，候选耗尽时 break，剩余高 GC 正样本随机回填；
+  全部 29 598 条正样本中 7 031 条（23.75%）走回填，chr1 为 582/2 923（19.9%）。原论文“分位数配对”表述不实。
+- 处理：不改数据集与模型；改写论文 3.3、3.4、7.1、7.2(1)、摘要，报告真实算法与回填比例；
+  README、`config.yaml`（删除未使用的 `gc_match_tolerance`）与 `preprocess.py` 注释同步。
+
+### 3. 基序正则
+- 修正：Inr 第 5 位 `A` → `[AT]`（W）；BRE 第 3 位 `[GC]` → `[AG]`（R）。
+- 重跑 `scripts/saliency_analysis.py`：TATAAA 0.873 不变，BRE 1.103→1.102，Inr 0.762→0.834，
+  阴性结论仍成立（0.83—1.10）。Inr 正/负频率 0.430/0.536 → 0.713/0.774；BRE 0.498/0.221 → 0.374/0.177。
+- 同步更新表 5-6、图 5-6、§5.6、摘要与 README。
+
+### 论文排版
+- docx 定点修订后用 Word 重新导出 PDF；静态目录页码按 Word 实测页号回填。现 38 页（正文 33 页），页码与目录一致。
+- 表 4-1 重排：9 行单元格统一为 15 pt 固定行距、段前/段后 0、水平/垂直居中、0.72 cm 行高；
+  列宽 3.2/8.8/4.0 cm，表宽 16.0 cm；表头重复、三线表边框统一。重排前后均为 38 页，目录页码不变。
+
 ## 待办 / 已知技术债（答辩后处理）
 
 - [ ] **`st.components.v1.html` 弃用迁移**：界面共 5 处 canvas 组件（主螺旋、迷你螺旋、双波形、历史柱状图）依赖该 API。Streamlit 日志持续提示 `will be removed after 2026-06-01`；当前 1.68.0 仍可用、功能正常，仅日志告警，故**答辩期间不迁移**。

@@ -15,7 +15,7 @@
     "n_jobs": -1
   },
   "train_seconds": 5.38,
-  "model_path": "models\\random_forest\\rf_k3_seed42.joblib",
+  "model_path": "models\\random_forest\\rf_k3_seed42_random.joblib",
   "val_metrics": {
     "accuracy": 0.7855087184696123,
     "precision": 0.835593916974928,

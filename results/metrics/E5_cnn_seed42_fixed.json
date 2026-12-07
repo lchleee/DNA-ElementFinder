@@ -1,5 +1,5 @@
 {
-  "experiment": "E6_cnn",
+  "experiment": "E5_fixed",
   "model": "1d_cnn",
   "features": "one-hot (4 channels, N->0.25)",
   "n_features": 1200,

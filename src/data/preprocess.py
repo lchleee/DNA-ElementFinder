@@ -2,7 +2,7 @@
 """DNA-ElementFinder 数据集构建模块。
 
 流水线：读取 EPDnew SGA 注释 -> 按染色体批量提取正样本窗口 ->
-构建 GC 匹配的负样本 -> 数据清洗 -> 按染色体分组与随机两种方式划分 ->
+构建按 GC 排序贪心匹配的负样本（高 GC 尾部随机回填）-> 数据清洗 -> 按染色体分组与随机两种方式划分 ->
 输出数据集文件、划分清单与统计报告。
 
 窗口约定（已经 scripts/validate_window_extraction.py 验证）：
@@ -212,7 +212,9 @@ def build_dataset(config_path: Path | None = None) -> None:
                 continue
             candidates.append((tss, strand, w))
 
-        # --- GC 分位数配对：正样本按 GC 升序，依次配对最接近且不低于它的候选 ---
+        # --- GC 匹配：正样本与候选均按 GC 升序，依次取第一个不低于目标值的候选 ---
+        # 注意：这是“按 GC 排序的贪心匹配”，不是分位数分箱配对。候选耗尽时 break，
+        # 剩余高 GC 正样本从未使用候选中随机回填；当前数据集约 23.75% 的正样本走回填。
         pos_gc = [gc_content(w) for *_, w in positives]
         cand_gc = [gc_content(w) for _, _, w in candidates]
         order_c = sorted(range(len(candidates)), key=lambda i: cand_gc[i])

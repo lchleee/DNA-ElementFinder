@@ -18,7 +18,7 @@
     "n_parameters": 34017
   },
   "train_seconds": 168.1,
-  "model_path": "models\\cnn\\cnn_seed42.pt",
+  "model_path": "models\\cnn\\cnn_seed42_random.pt",
   "best_val_auc": 0.92309,
   "history_file": "results\\metrics\\E5_cnn_seed42_random_history.json",
   "val_metrics": {
