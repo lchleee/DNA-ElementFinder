@@ -34,6 +34,8 @@ DATASET_TSV = REPO / "data" / "processed" / "dataset.tsv"
 SPLIT_FILES = {
     "chromosome": REPO / "data" / "splits" / "split_by_chromosome.tsv",
     "random": REPO / "data" / "splits" / "split_random.tsv",
+    "dinuc": REPO / "data" / "splits" / "split_dinuc.tsv",
+    "fixed": REPO / "data" / "splits" / "split_fixed.tsv",
 }
 METRICS_DIR = REPO / "results" / "metrics"
 FIGURES_DIR = REPO / "results" / "figures"
@@ -42,8 +44,9 @@ MODELS_DIR = REPO / "models"
 EXPERIMENT_NO = {("svm", 3): "E1", ("svm", 4): "E2", ("rf", 3): "E3", ("rf", 4): "E4"}
 
 
-def load_data(split_file: Path) -> tuple[pd.DataFrame, dict[str, str]]:
-    df = pd.read_csv(DATASET_TSV, sep="\t", dtype={"sequence": str})
+def load_data(split_file: Path,
+              dataset_file: Path | None = None) -> tuple[pd.DataFrame, dict[str, str]]:
+    df = pd.read_csv(dataset_file or DATASET_TSV, sep="\t", dtype={"sequence": str})
     split_df = pd.read_csv(split_file, sep="\t")
     split_map = dict(zip(split_df["id"], split_df["split"]))
     return df, split_map
@@ -73,7 +76,9 @@ def main() -> None:
     parser.add_argument("--k", type=int, required=True, choices=[3, 4])
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--split", default="chromosome",
-                        help="chromosome | random（E6 对照用）")
+                        help="chromosome | random（E6 对照用）| dinuc（A 组）| fixed（B 组）")
+    parser.add_argument("--dataset", default=None,
+                        help="自定义数据集 TSV，默认 data/processed/dataset.tsv")
     args = parser.parse_args()
 
     cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
@@ -85,7 +90,8 @@ def main() -> None:
         "" if args.split == "chromosome" else f"_{args.split}"
     )
 
-    df, split_map = load_data(SPLIT_FILES[args.split])
+    dataset_path = Path(args.dataset) if args.dataset else DATASET_TSV
+    df, split_map = load_data(SPLIT_FILES[args.split], dataset_path)
     df = df[df["id"].map(split_map).notna()].reset_index(drop=True)
     splits = df["id"].map(split_map)
     print(f"[1] 数据加载：共 {len(df)} 条（train={int((splits=='train').sum())}, "
@@ -137,7 +143,7 @@ def main() -> None:
         "seed": seed,
         "split_method": args.split,
         "split_file": str(SPLIT_FILES[args.split].relative_to(REPO)),
-        "dataset_file": "data/processed/dataset.tsv",
+        "dataset_file": str(dataset_path.relative_to(REPO)) if dataset_path.is_relative_to(REPO) else str(dataset_path),
         "n_train": int(tr.sum()),
         "n_val": int(va.sum()),
         "n_test": int(te.sum()),

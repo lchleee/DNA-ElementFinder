@@ -63,7 +63,10 @@ def main() -> None:
     parser.add_argument("--subset", type=int, default=0,
                         help="仅用 train/val 前 N 条试跑，0 为全量")
     parser.add_argument("--epochs", type=int, default=None)
-    parser.add_argument("--split", default="chromosome", choices=["chromosome", "random"])
+    parser.add_argument("--split", default="chromosome",
+                        choices=["chromosome", "random", "dinuc", "fixed"])
+    parser.add_argument("--dataset", default=None,
+                        help="自定义数据集 TSV，默认 data/processed/dataset.tsv")
     args = parser.parse_args()
 
     cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
@@ -79,7 +82,8 @@ def main() -> None:
         tag += f"_trial{args.subset}"
 
     # ---- 数据 ----
-    df, split_map = load_data(SPLIT_FILES[args.split])
+    dataset_path = Path(args.dataset) if args.dataset else (REPO / "data" / "processed" / "dataset.tsv")
+    df, split_map = load_data(SPLIT_FILES[args.split], dataset_path)
     df = df[df["id"].map(split_map).notna()].reset_index(drop=True)
     splits = df["id"].map(split_map)
     print(f"[1] 数据加载：train={int((splits=='train').sum())}, "

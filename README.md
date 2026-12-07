@@ -90,6 +90,13 @@ python -m src.training.train_cnn --seed 42
 # 或一条命令复现全部 34 步（数据构建 + 30 次训练 + 3 项分析）
 python scripts/run_all_experiments.py
 # 已有 dataset.tsv 时：python scripts/run_all_experiments.py --skip-data
+
+# 论文 5.8 节的 A/B 消融实验
+python scripts/build_ablation_data.py          # 二核苷酸重排数据集 + 固定训练规模划分
+python -m src.training.train --model svm --k 3 --seed 42 --split dinuc --dataset data/processed/dataset_dinuc.tsv
+python -m src.training.train_cnn --seed 42 --split dinuc --dataset data/processed/dataset_dinuc.tsv
+python -m src.training.train --model svm --k 3 --seed 42 --split fixed
+python scripts/summarize_ablation.py
 ```
 
 训练产物：模型文件在 `models/`（已被 .gitignore 排除，需自行训练生成），指标 JSON 在 `results/metrics/`，曲线与 ROC 图在 `results/figures/`。
@@ -131,9 +138,10 @@ streamlit run app.py --server.port 8601
 主要结论：
 
 - **CNN 全面领先**：E5 在全部六项指标上超过最佳传统基线（E2）；多种子（42/7/2026）下 E5 MCC 0.6280±0.0230，下界仍高于全部传统基线均值
-- **数据泄漏量化（E6）**：随机划分相对按染色体划分全线虚高，ΔMCC 从 E1 的 +0.048 递增到 E5 的 +0.081——模型越强，随机划分高估越严重
+- **评价协议分解（E6 + B 组）**：随机划分相对按染色体划分全线虚高，同种子配对下 ΔMCC 由 E1 的 +0.048 增至 E5 的 +0.107；固定测试集与训练规模后（B 组，`--split fixed`），差值降到 |ΔMCC| ≤ 0.013，说明虚高主要来自训练集翻倍而非序列泄漏
+- **组成匹配消融（A 组）**：负样本改为二核苷酸重排（组成与 GC 完全相同）后，3-mer 模型 MCC 归零、4-mer 降至 0.36—0.46，CNN 反而升至 0.6776——k-mer 模型主要依赖组成，CNN 依赖序列组织与位置结构（`results/metrics/summary_ablation.json`）
 - **校准差异**：RF 概率校准最佳（ECE 0.022），CNN 最差（0.088）且整体偏乐观，直接当概率使用会高估置信度
-- **可解释性（含阴性结果）**：RF 特征重要性 top5 全部含 CG 二核苷酸；Saliency 重要性集中于 TSS 邻域 -50..+50；位置匹配对照下 TATAAA/BRE/Inr 三种已知基序均不富集（0.76—1.10 倍）。证据链表明模型主要依赖 CpG/GC 组成与 TSS 邻域碱基偏好，而非精确共识基序
+- **可解释性（含阴性结果）**：RF 特征重要性 top5 全部含 CG 二核苷酸；Saliency 重要性集中于 TSS 邻域 -50..+50；位置匹配对照下 TATAAA/BRE/Inr 三种已知基序均不富集（0.76—1.10 倍）。A 组进一步表明，依赖 CpG/GC 组成的主要是 k-mer 基线，CNN 在组成对齐后仍保持判别力
 
 完整图表见 `results/figures/`（合并 ROC、训练曲线、可靠性图、Saliency 示例、Logo、Motif 富集），指标数据见 `results/metrics/`，实验过程详情见 [docs/devlog.md](docs/devlog.md)。
 

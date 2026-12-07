@@ -1,0 +1,316 @@
+{
+  "A_dinuc": [
+    {
+      "model": "E1 SVM+3mer",
+      "mcc_chrom": 0.533,
+      "mcc_dinuc": 0.0,
+      "d_mcc": -0.533,
+      "auc_chrom": 0.8355,
+      "auc_dinuc": 0.5,
+      "d_auc": -0.3355
+    },
+    {
+      "model": "E2 SVM+4mer",
+      "mcc_chrom": 0.556,
+      "mcc_dinuc": 0.462,
+      "d_mcc": -0.094,
+      "auc_chrom": 0.8492,
+      "auc_dinuc": 0.8102,
+      "d_auc": -0.039
+    },
+    {
+      "model": "E3 RF+3mer",
+      "mcc_chrom": 0.521,
+      "mcc_dinuc": 0.0,
+      "d_mcc": -0.521,
+      "auc_chrom": 0.8237,
+      "auc_dinuc": 0.5,
+      "d_auc": -0.3237
+    },
+    {
+      "model": "E4 RF+4mer",
+      "mcc_chrom": 0.5143,
+      "mcc_dinuc": 0.3646,
+      "d_mcc": -0.1497,
+      "auc_chrom": 0.8254,
+      "auc_dinuc": 0.751,
+      "d_auc": -0.0744
+    },
+    {
+      "model": "E5 CNN",
+      "mcc_chrom": 0.6022,
+      "mcc_dinuc": 0.6776,
+      "d_mcc": 0.0754,
+      "auc_chrom": 0.8868,
+      "auc_dinuc": 0.9227,
+      "d_auc": 0.0359
+    }
+  ],
+  "B_fixed": [
+    {
+      "model": "E1 SVM+3mer",
+      "mcc_chrom": 0.533,
+      "mcc_fixed": 0.5339,
+      "d_mcc": 0.0009,
+      "auc_chrom": 0.8355,
+      "auc_fixed": 0.8346,
+      "d_auc": -0.0009,
+      "n_train": 23923,
+      "n_test": 18826
+    },
+    {
+      "model": "E2 SVM+4mer",
+      "mcc_chrom": 0.556,
+      "mcc_fixed": 0.5559,
+      "d_mcc": -0.0001,
+      "auc_chrom": 0.8492,
+      "auc_fixed": 0.8486,
+      "d_auc": -0.0006,
+      "n_train": 23923,
+      "n_test": 18826
+    },
+    {
+      "model": "E3 RF+3mer",
+      "mcc_chrom": 0.521,
+      "mcc_fixed": 0.5233,
+      "d_mcc": 0.0023,
+      "auc_chrom": 0.8237,
+      "auc_fixed": 0.8238,
+      "d_auc": 0.0001,
+      "n_train": 23923,
+      "n_test": 18826
+    },
+    {
+      "model": "E4 RF+4mer",
+      "mcc_chrom": 0.5143,
+      "mcc_fixed": 0.5142,
+      "d_mcc": -0.0001,
+      "auc_chrom": 0.8254,
+      "auc_fixed": 0.8254,
+      "d_auc": 0.0,
+      "n_train": 23923,
+      "n_test": 18826
+    },
+    {
+      "model": "E5 CNN",
+      "mcc_chrom": 0.6022,
+      "mcc_fixed": 0.5898,
+      "d_mcc": -0.0124,
+      "auc_chrom": 0.8868,
+      "auc_fixed": 0.8824,
+      "d_auc": -0.0044,
+      "n_train": 23923,
+      "n_test": 18826
+    }
+  ],
+  "raw": {
+    "chromosome": [
+      {
+        "model": "E1 SVM+3mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.765,
+        "f1": 0.7508,
+        "auc": 0.8355,
+        "mcc": 0.533,
+        "train_s": 14.39
+      },
+      {
+        "model": "E2 SVM+4mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7769,
+        "f1": 0.7653,
+        "auc": 0.8492,
+        "mcc": 0.556,
+        "train_s": 165.27
+      },
+      {
+        "model": "E3 RF+3mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7583,
+        "f1": 0.7406,
+        "auc": 0.8237,
+        "mcc": 0.521,
+        "train_s": 7.39
+      },
+      {
+        "model": "E4 RF+4mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7544,
+        "f1": 0.7343,
+        "auc": 0.8254,
+        "mcc": 0.5143,
+        "train_s": 7.98
+      },
+      {
+        "model": "E5 CNN",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7988,
+        "f1": 0.8099,
+        "auc": 0.8868,
+        "mcc": 0.6022,
+        "train_s": 146.8
+      }
+    ],
+    "dinuc": [
+      {
+        "model": "E1 SVM+3mer",
+        "n_train": 23880,
+        "n_test": 18782,
+        "acc": 0.5,
+        "f1": 0.492,
+        "auc": 0.5,
+        "mcc": 0.0,
+        "train_s": 48.2
+      },
+      {
+        "model": "E2 SVM+4mer",
+        "n_train": 23880,
+        "n_test": 18782,
+        "acc": 0.7308,
+        "f1": 0.7244,
+        "auc": 0.8102,
+        "mcc": 0.462,
+        "train_s": 148.6
+      },
+      {
+        "model": "E3 RF+3mer",
+        "n_train": 23880,
+        "n_test": 18782,
+        "acc": 0.5,
+        "f1": 0.4995,
+        "auc": 0.5,
+        "mcc": 0.0,
+        "train_s": 7.6
+      },
+      {
+        "model": "E4 RF+4mer",
+        "n_train": 23880,
+        "n_test": 18782,
+        "acc": 0.682,
+        "f1": 0.6735,
+        "auc": 0.751,
+        "mcc": 0.3646,
+        "train_s": 7.26
+      },
+      {
+        "model": "E5 CNN",
+        "n_train": 23880,
+        "n_test": 18782,
+        "acc": 0.8382,
+        "f1": 0.8427,
+        "auc": 0.9227,
+        "mcc": 0.6776,
+        "train_s": 117.3
+      }
+    ],
+    "fixed": [
+      {
+        "model": "E1 SVM+3mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.765,
+        "f1": 0.749,
+        "auc": 0.8346,
+        "mcc": 0.5339,
+        "train_s": 23.53
+      },
+      {
+        "model": "E2 SVM+4mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7767,
+        "f1": 0.7646,
+        "auc": 0.8486,
+        "mcc": 0.5559,
+        "train_s": 56.31
+      },
+      {
+        "model": "E3 RF+3mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7592,
+        "f1": 0.7407,
+        "auc": 0.8238,
+        "mcc": 0.5233,
+        "train_s": 2.94
+      },
+      {
+        "model": "E4 RF+4mer",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7541,
+        "f1": 0.7328,
+        "auc": 0.8254,
+        "mcc": 0.5142,
+        "train_s": 4.63
+      },
+      {
+        "model": "E5 CNN",
+        "n_train": 23923,
+        "n_test": 18826,
+        "acc": 0.7935,
+        "f1": 0.8025,
+        "auc": 0.8824,
+        "mcc": 0.5898,
+        "train_s": 115.5
+      }
+    ],
+    "random": [
+      {
+        "model": "E1 SVM+3mer",
+        "n_train": 47260,
+        "n_test": 5908,
+        "acc": 0.7874,
+        "f1": 0.7704,
+        "auc": 0.8657,
+        "mcc": 0.5805,
+        "train_s": 76.99
+      },
+      {
+        "model": "E2 SVM+4mer",
+        "n_train": 47260,
+        "n_test": 5908,
+        "acc": 0.8003,
+        "f1": 0.7878,
+        "auc": 0.8798,
+        "mcc": 0.6041,
+        "train_s": 265.15
+      },
+      {
+        "model": "E3 RF+3mer",
+        "n_train": 47260,
+        "n_test": 5908,
+        "acc": 0.7869,
+        "f1": 0.7677,
+        "auc": 0.8577,
+        "mcc": 0.581,
+        "train_s": 5.38
+      },
+      {
+        "model": "E4 RF+4mer",
+        "n_train": 47260,
+        "n_test": 5908,
+        "acc": 0.7849,
+        "f1": 0.7621,
+        "auc": 0.8601,
+        "mcc": 0.5795,
+        "train_s": 9.95
+      },
+      {
+        "model": "E5 CNN",
+        "n_train": 47260,
+        "n_test": 5908,
+        "acc": 0.8544,
+        "f1": 0.8544,
+        "auc": 0.9301,
+        "mcc": 0.7089,
+        "train_s": 168.1
+      }
+    ]
+  }
+}

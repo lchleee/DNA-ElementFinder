@@ -1,0 +1,65 @@
+{
+  "experiment": "E1_fixed",
+  "model": "svm",
+  "features": "3-mer frequency",
+  "n_features": 64,
+  "seed": 42,
+  "split_method": "fixed",
+  "split_file": "data\\splits\\split_fixed.tsv",
+  "dataset_file": "data\\processed\\dataset.tsv",
+  "n_train": 23923,
+  "n_val": 16326,
+  "n_test": 18826,
+  "params": {
+    "kernel": "rbf",
+    "C": 1.0
+  },
+  "train_seconds": 23.53,
+  "model_path": "models\\svm\\svm_k3_seed42_fixed.joblib",
+  "val_metrics": {
+    "accuracy": 0.8012985422026215,
+    "precision": 0.8557134570765661,
+    "recall": 0.7240490797546012,
+    "f1": 0.784394523461385,
+    "roc_auc": 0.872627561739882,
+    "mcc": 0.6097400433722039,
+    "confusion_matrix": [
+      [
+        7181,
+        995
+      ],
+      [
+        2249,
+        5901
+      ]
+    ],
+    "n_samples": 16326,
+    "n_positive": 8150
+  },
+  "test_metrics": {
+    "accuracy": 0.7650058429831085,
+    "precision": 0.8016518887404348,
+    "recall": 0.7028005537216484,
+    "f1": 0.7489786654561961,
+    "roc_auc": 0.8346268685016046,
+    "mcc": 0.5339320670154741,
+    "confusion_matrix": [
+      [
+        7802,
+        1633
+      ],
+      [
+        2791,
+        6600
+      ]
+    ],
+    "n_samples": 18826,
+    "n_positive": 9391
+  },
+  "environment": {
+    "python": "3.11.18",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

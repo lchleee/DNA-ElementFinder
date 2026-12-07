@@ -1,0 +1,37 @@
+[1] 数据加载：train=23923, val=16326, test=18826
+[2] one-hot 编码...
+    (59075, 4, 300)，耗时 0.9s
+[3] 模型参数量：34,017，开始训练（epochs=30, batch=64, lr=0.001）
+    epoch  1/30  loss=0.5924  val_auc=0.8025  (3.7s)
+    epoch  2/30  loss=0.5259  val_auc=0.8537  (3.7s)
+    epoch  3/30  loss=0.4849  val_auc=0.8746  (3.7s)
+    epoch  4/30  loss=0.4552  val_auc=0.8842  (3.9s)
+    epoch  5/30  loss=0.4277  val_auc=0.8929  (4.0s)
+    epoch  6/30  loss=0.4117  val_auc=0.8961  (3.9s)
+    epoch  7/30  loss=0.3956  val_auc=0.9002  (4.0s)
+    epoch  8/30  loss=0.3860  val_auc=0.9007  (3.8s)
+    epoch  9/30  loss=0.3719  val_auc=0.9026  (3.8s)
+    epoch 10/30  loss=0.3555  val_auc=0.9070  (3.7s)
+    epoch 11/30  loss=0.3376  val_auc=0.9081  (3.8s)
+    epoch 12/30  loss=0.3307  val_auc=0.9050  (3.8s)
+    epoch 13/30  loss=0.3178  val_auc=0.9075  (3.7s)
+    epoch 14/30  loss=0.3032  val_auc=0.9071  (3.9s)
+    epoch 15/30  loss=0.2875  val_auc=0.9046  (4.1s)
+    epoch 16/30  loss=0.2747  val_auc=0.9039  (4.1s)
+    epoch 17/30  loss=0.2704  val_auc=0.9054  (3.8s)
+    epoch 18/30  loss=0.2571  val_auc=0.9064  (3.9s)
+    epoch 19/30  loss=0.2441  val_auc=0.9087  (3.8s)
+    epoch 20/30  loss=0.2307  val_auc=0.9052  (3.9s)
+    epoch 21/30  loss=0.2217  val_auc=0.9021  (3.8s)
+    epoch 22/30  loss=0.2137  val_auc=0.8988  (3.8s)
+    epoch 23/30  loss=0.2016  val_auc=0.9005  (3.9s)
+    epoch 24/30  loss=0.1903  val_auc=0.9026  (3.9s)
+    epoch 25/30  loss=0.1769  val_auc=0.9007  (3.8s)
+    epoch 26/30  loss=0.1758  val_auc=0.8990  (3.9s)
+    epoch 27/30  loss=0.1667  val_auc=0.8996  (3.9s)
+    epoch 28/30  loss=0.1601  val_auc=0.8957  (3.9s)
+    epoch 29/30  loss=0.1496  val_auc=0.9000  (3.9s)
+    epoch 30/30  loss=0.1426  val_auc=0.8880  (3.7s)
+[4] 训练完成，总耗时 116s，最佳 val AUC=0.9087
+[5] 测试集指标： {'accuracy': 0.7935, 'precision': 0.7675, 'recall': 0.8408, 'f1': 0.8025, 'roc_auc': 0.8824, 'mcc': 0.5898}
+[6] 已保存：模型 cnn_seed42_fixed.pt，指标 E5_cnn_seed42_fixed.json，曲线 E5_cnn_seed42_fixed_history.json
