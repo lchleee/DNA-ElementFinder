@@ -1,5 +1,22 @@
 # DNA-ElementFinder 开发日志
 
+## 2026-12-07：补齐 rf_feature_importance.json 生成脚本
+
+- 新增 `src/interpretation/feature_importance.py`：把 `RandomForestClassifier.feature_importances_`
+  （长度 4^k，顺序同 `kmer_vocab`）映射回 k-mer 字符串，按重要性降序取 top-N；并列时按词表顺序稳定排序。
+- 新增 `scripts/rf_feature_importance.py`：读取 E3/E4 已训练的 seed 42 RF 模型，导出
+  `results/metrics/rf_feature_importance.json`（键 `k3`/`k4`，各 top20，重要性保留 6 位小数）。
+  支持 `--seed` / `--split` / `--k` / `--top` / `--output`；模型缺失时打印对应训练命令。
+- 重跑结果与仓库中已提交的 JSON **逐字节一致**（SHA256 `08413248…`，`git diff` 为空），
+  即论文 5.6 的 top-5（3-mer GCG 0.075244…，4-mer CGCG 0.032182…）可由仓库模型复现。
+- `scripts/run_all_experiments.py`：把 RF 特征重要性并入“可解释性”步骤（与 `saliency_analysis.py`
+  串行），一个步骤允许包含多条命令。**主实验仍为 34 步、`--with-ablation` 仍为 46 步**，
+  与论文 §6.4 和附录 1 的 34 步口径保持一致；`--dry-run` 会标注该步“含 2 条命令”。
+- 未改论文：论文 §6.4 的 34 步表述无需变动；论文 5.6 的数值本来就来自该 JSON，重跑不改变数值。
+- 实现细节：加载模型后强制 `n_jobs=1` 再取 `feature_importances_`——`n_jobs=-1` 会走
+  joblib/multiprocessing 管道，在无命名管道权限的受限环境下报 `PermissionError`；单进程求和顺序与
+  并行版一致，数值不变。该脚本只读模型、不重新训练，秒级完成。
+
 ## 2026-12-07：随机命名、模型路径、34 步口径与训练耗时统一
 
 - `src/training/train.py`：`tag` 只保留一个 split 后缀（随机划分生成 `E1_svm_k3_seed42_random.json`，不再生成

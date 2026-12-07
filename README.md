@@ -87,11 +87,14 @@ python -m src.training.train --model rf  --k 3 --seed 42
 # 1D CNN（E5）
 python -m src.training.train_cnn --seed 42
 
-# 主实验 34 步（数据构建 + 30 次训练 + 3 项分析）
+# 主实验 34 步（数据构建 + 30 次训练 + 3 项分析；可解释性一步含 RF 特征重要性）
 python scripts/run_all_experiments.py
 # 再追加 A/B 消融 12 步，共 46 步
 python scripts/run_all_experiments.py --with-ablation
 # 已有 dataset.tsv 时：python scripts/run_all_experiments.py --skip-data
+
+# 论文 5.6 的 RF 特征重要性（已含在 run_all 的可解释性步骤内；也可单独重跑，只读 E3/E4 模型）
+python scripts/rf_feature_importance.py
 
 # 也可以手动跑论文 5.8 节的 A/B 消融实验
 python scripts/build_ablation_data.py          # 二核苷酸重排数据集 + 固定训练规模划分
@@ -101,7 +104,7 @@ python -m src.training.train --model svm --k 3 --seed 42 --split fixed
 python scripts/summarize_ablation.py
 ```
 
-训练产物：模型文件在 `models/`（已被 .gitignore 排除，需自行训练生成），指标 JSON 在 `results/metrics/`，曲线与 ROC 图在 `results/figures/`。random/dinuc/fixed 运行的模型与指标文件名带对应 split 后缀，例如 `svm_k3_seed42_random.joblib` 与 `E1_svm_k3_seed42_random.json`。
+训练产物：模型文件在 `models/`（已被 .gitignore 排除，需自行训练生成），指标 JSON 在 `results/metrics/`，曲线与 ROC 图在 `results/figures/`。random/dinuc/fixed 运行的模型与指标文件名带对应 split 后缀，例如 `svm_k3_seed42_random.joblib` 与 `E1_svm_k3_seed42_random.json`。`results/metrics/rf_feature_importance.json` 由 `scripts/rf_feature_importance.py` 从 E3/E4 模型直接导出（3-mer/4-mer 各 top20，论文 5.6 的 RF 证据），重跑数值不变。
 
 ## FASTA 预测示例
 
