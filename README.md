@@ -89,7 +89,7 @@ python -m src.training.train_cnn --seed 42
 
 # 主实验 34 步（数据构建 + 30 次训练 + 3 项分析；可解释性一步含 RF 特征重要性）
 python scripts/run_all_experiments.py
-# 再追加 A/B 消融 12 步，共 46 步
+# 再追加 seed 42 的 A/B 消融 12 步，共 46 步
 python scripts/run_all_experiments.py --with-ablation
 # 已有 dataset.tsv 时：python scripts/run_all_experiments.py --skip-data
 
@@ -114,10 +114,16 @@ foreach ($s in 7,2026) {
 }
 python scripts/summarize_ablation.py
 
-# B 组真泄漏对照（固定测试子集与训练规模，只改变训练池是否含测试染色体）
+# L 组真泄漏对照（固定测试子集与训练规模，只改变训练池是否含测试染色体；E1—E5）
 python scripts/build_leak_control.py
 python -m src.training.train --model svm --k 3 --seed 42 --split fixed_noleak
 python -m src.training.train --model svm --k 3 --seed 42 --split fixed_leak
+python -m src.training.train --model svm --k 4 --seed 42 --split fixed_noleak
+python -m src.training.train --model svm --k 4 --seed 42 --split fixed_leak
+python -m src.training.train --model rf --k 3 --seed 42 --split fixed_noleak
+python -m src.training.train --model rf --k 3 --seed 42 --split fixed_leak
+python -m src.training.train --model rf --k 4 --seed 42 --split fixed_noleak
+python -m src.training.train --model rf --k 4 --seed 42 --split fixed_leak
 python -m src.training.train_cnn --seed 42 --split fixed_noleak
 python -m src.training.train_cnn --seed 42 --split fixed_leak
 python scripts/summarize_leak_control.py
@@ -164,7 +170,7 @@ streamlit run app.py --server.port 8601
 - **CNN 六项指标全面领先**：E5 的 Accuracy 0.7923、Precision 0.7779、Recall 0.8171、F1 0.7970、ROC-AUC 0.8769、MCC 0.5855 均高于最佳传统基线 E2（0.7538 / 0.7686 / 0.7246 / 0.7460 / 0.8303 / 0.5083）；多种子（42/7/2026）下 E5 MCC 0.5992±0.0164，下界仍高于全部传统基线均值
 - **评价协议分解（E6 + B 组）**：随机划分相对按染色体划分全线虚高，同种子配对下 ΔMCC 在 +0.044 ~ +0.065 之间（E1 最小、E5 最大）；B 组固定测试集与训练规模（`--split fixed`），但训练池只来自 chr1–14、不含测试染色体位点，三种子 ΔMCC 均值降到 |ΔMCC| ≤ 0.0061，说明差值不由训练池构成解释；泄漏与数据量仍未分离
 - **组成匹配消融（A 组，3 种子）**：负样本改为二核苷酸重排（组成与 GC 完全相同）后，3-mer 模型 MCC 归零，4-mer 降至 0.4620 / 0.3603（多种子均值），CNN 反而升至 **0.6860±0.0083**（ΔMCC +0.0868±0.0159）——k-mer 模型主要依赖组成，CNN 依赖序列组织与位置结构（`results/metrics/summary_ablation.json`）
-- **B 组真泄漏对照**：固定 5,000 条测试子集与 23,923/16,327 的训练/验证规模，仅让训练池加入测试染色体上的 6,126 条非测试窗口，五组 ΔMCC 为 −0.004 ~ +0.020（均值 +0.010）——染色体级泄漏本身只值约 1 个 MCC 点，E6 的 +0.044~+0.065 虚高主要来自训练数据量与测试集构成（`results/metrics/summary_leak_control.json`）
+- **L 组真泄漏对照**：固定 5,000 条测试子集与 23,923/16,327 的训练/验证规模，仅让训练池加入测试染色体上的 6,126 条非测试窗口，五组 ΔMCC 为 −0.004 ~ +0.020（均值 +0.010）——染色体级泄漏本身只值约 1 个 MCC 点，E6 的 +0.044~+0.065 虚高主要来自训练数据量与测试集构成（`results/metrics/summary_leak_control.json`）
 - **校准差异**：RF 概率校准较好（ECE 0.031—0.052），CNN 0.0485，整体仍偏乐观，直接当概率使用会高估置信度
 - **可解释性（含阴性结果）**：GC 分箱配对后 RF 特征重要性 top5 仍以 CG 二核苷酸开头（3-mer GCG 0.0455、CGC 0.0415，4-mer CGCG 0.0222），但重要性明显分散；Saliency 重要性集中于 TSS 邻域 -50..+50；位置匹配对照下 TATAAA/BRE/Inr 三种已知基序均不富集（0.59—0.92 倍；配对置换检验 p<1e-4，方向为负），而 Fisher 检验显示三者在正样本窗口中确实更常见（OR 1.09—1.79，p≤0.006）——基序存在，但模型不依赖它们。A 组进一步表明，依赖 CpG/GC 组成的主要是 k-mer 基线，CNN 在组成对齐后仍保持判别力
 

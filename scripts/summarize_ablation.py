@@ -35,6 +35,32 @@ def file_name(exp: str, model: str, k: int | None, seed: int, cond: str) -> str:
     return stem + ("" if cond == "chromosome" else f"_{cond}") + ".json"
 
 
+def detect_seeds() -> list[int]:
+    """只汇总实际存在的完整种子，兼容 46 步只跑 seed 42 的 A/B。"""
+    out = []
+    for seed in SEEDS:
+        ok = True
+        for cond in CONDITIONS:
+            for exp, model, k in MODELS:
+                if not (M / file_name(exp, model, k, seed, cond)).exists():
+                    ok = False
+                    break
+            if not ok:
+                break
+        if ok:
+            out.append(seed)
+    return out
+
+
+SEEDS = detect_seeds()
+if not SEEDS:
+    raise FileNotFoundError("未找到任何完整种子的 A/B 指标文件，请先运行 A/B 训练")
+
+
+def _std(values: list[float]) -> float:
+    return 0.0 if len(values) < 2 else float(np.std(values, ddof=1))
+
+
 def load_row(path: Path, label: str) -> dict:
     rec = json.loads(path.read_text(encoding="utf-8"))
     te = rec["test_metrics"]
@@ -71,10 +97,10 @@ def aggregate(per_seed: dict[int, list[dict]]) -> list[dict]:
         rows.append({
             "model": label,
             "mcc_mean": round(float(mccs.mean()), 4),
-            "mcc_std": round(float(mccs.std(ddof=1)), 4),
+            "mcc_std": round(_std(mccs.tolist()), 4),
             "mcc_values": [round(float(v), 4) for v in mccs],
             "auc_mean": round(float(aucs.mean()), 4),
-            "auc_std": round(float(aucs.std(ddof=1)), 4),
+            "auc_std": round(_std(aucs.tolist()), 4),
             "auc_values": [round(float(v), 4) for v in aucs],
         })
     return rows
@@ -91,9 +117,9 @@ def delta_rows(per_seed_a: dict[int, list[dict]], per_seed_b: dict[int, list[dic
             f"mcc_{key_a}": round(float(np.mean([per_seed_a[s][idx]["mcc"] for s in SEEDS])), 4),
             f"mcc_{key_b}": round(float(np.mean([per_seed_b[s][idx]["mcc"] for s in SEEDS])), 4),
             "d_mcc_mean": round(float(np.mean(d_mcc)), 4),
-            "d_mcc_std": round(float(np.std(d_mcc, ddof=1)), 4),
+            "d_mcc_std": round(_std(d_mcc), 4),
             "d_auc_mean": round(float(np.mean(d_auc)), 4),
-            "d_auc_std": round(float(np.std(d_auc, ddof=1)), 4),
+            "d_auc_std": round(_std(d_auc), 4),
             "per_seed": [
                 {"seed": s,
                  f"mcc_{key_a}": per_seed_a[s][idx]["mcc"],
@@ -101,8 +127,8 @@ def delta_rows(per_seed_a: dict[int, list[dict]], per_seed_b: dict[int, list[dic
                  "d_mcc": round(d_mcc[i], 4)}
                 for i, s in enumerate(SEEDS)
             ],
-            "n_train": per_seed_b[42][idx]["n_train"],
-            "n_test": per_seed_b[42][idx]["n_test"],
+            "n_train": per_seed_b[SEEDS[0]][idx]["n_train"],
+            "n_test": per_seed_b[SEEDS[0]][idx]["n_test"],
         })
     return rows
 

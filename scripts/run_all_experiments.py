@@ -4,7 +4,7 @@
 用法：
     python scripts/run_all_experiments.py            # 主实验 34 步（数小时，CPU）
     python scripts/run_all_experiments.py --skip-data  # 跳过数据构建（dataset.tsv 已存在时）
-    python scripts/run_all_experiments.py --with-ablation  # 追加 A/B 消融 12 步（共 46 步）
+    python scripts/run_all_experiments.py --with-ablation  # 追加 seed 42 的 A/B 消融 12 步（共 46 步）
     python scripts/run_all_experiments.py --dry-run    # 仅打印执行计划
 
 步骤（步数与论文 §6.4 的 34 步口径一致）：
@@ -13,7 +13,7 @@
     3. E5 CNN（3 种子 x 2 划分）
     4. 汇总与图表（summarize_experiments / plot_reliability / saliency_analysis）
        可解释性这一步同时调用 rf_feature_importance，生成论文 5.6 的 RF 特征重要性
-    5. 可选：A/B 消融（build_ablation_data + 10 次训练 + summarize_ablation）
+    5. 可选：A/B 消融（seed 42；build_ablation_data + 10 次训练 + summarize_ablation）
 
 说明：一个步骤可以包含多条命令（如可解释性步骤含 Saliency 与 RF 特征重要性两个脚本），
 串行执行后仍计为一步，因此 --dry-run 仍是 34 步、加 --with-ablation 为 46 步。
@@ -90,7 +90,7 @@ def main() -> int:
                         help="跳过数据构建（data/processed/dataset.tsv 已存在时使用）")
     parser.add_argument("--dry-run", action="store_true", help="仅打印执行计划后退出")
     parser.add_argument("--with-ablation", action="store_true",
-                        help="追加 A/B 消融 12 步（数据构建 + 10 次训练 + 汇总）")
+                        help="追加 seed 42 的 A/B 消融 12 步（数据构建 + 10 次训练 + 汇总）")
     args = parser.parse_args()
 
     if args.skip_data and not DATASET_TSV.exists():
