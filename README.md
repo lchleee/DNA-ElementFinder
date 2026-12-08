@@ -1,4 +1,4 @@
-﻿# DNA-ElementFinder
+# DNA-ElementFinder
 
 基于机器学习与深度学习的人类启动子（promoter）序列识别工具：以 EPDnew v006 实验验证 TSS 与 UCSC hg38 参考基因组构建数据集，系统对比 k-mer + SVM / Random Forest 与轻量级 1D CNN 三类模型，并提供 CLI 与 Web 两种预测入口及 Saliency 可解释性分析。
 
@@ -145,7 +145,7 @@ python main.py predict --input queries.fasta --model svm --k 4
 streamlit run app.py --server.port 8601
 ```
 
-浏览器访问 `http://localhost:8601`。页面包含工作台（序列输入、三模型预测、逐碱基着色、历史记录）、PROMOTER LAB（数据与方法说明）、SALIENCY LAB（可解释性方法与结论）等区域，每页附使用免责声明。
+浏览器访问 `http://localhost:8601`。页面包含工作台（序列输入、三模型预测、逐碱基着色、历史记录）、PROMOTER LAB（数据与方法说明）、SALIENCY LAB（可解释性方法与结论）等区域，每页附使用免责声明。**完整操作说明（输入规范、分数解读、常见提示）见 [docs/界面使用说明.md](docs/界面使用说明.md)。**
 
 ## 实验结果
 

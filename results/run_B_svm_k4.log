@@ -1,8 +1,0 @@
-[1] 数据加载：共 59075 条（train=23923, val=16326, test=18826）
-[2] 提取 4-mer 特征（256 维）...
-    特征矩阵 (59075, 256)，耗时 2.6s
-[3] 训练 SVM（seed=42）...
-    训练耗时 56.3s
-[4] 验证集指标： {'accuracy': 0.8158, 'precision': 0.8593, 'recall': 0.7545, 'f1': 0.8035, 'roc_auc': 0.8874, 'mcc': 0.6362}
-    测试集指标： {'accuracy': 0.7767, 'precision': 0.8062, 'recall': 0.7272, 'f1': 0.7646, 'roc_auc': 0.8486, 'mcc': 0.5559}
-[5] 已保存：模型 svm_k4_seed42_fixed.joblib，指标 E2_fixed_svm_k4_seed42_fixed.json，ROC 图 roc_E2_fixed_svm_k4_seed42_fixed.png

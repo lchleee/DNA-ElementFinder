@@ -1,7 +1,0 @@
-﻿=== B fixed ===
-### src.training.train --model svm --k 3 --seed 42 --split fixed
-### src.training.train --model svm --k 4 --seed 42 --split fixed
-### src.training.train --model rf --k 3 --seed 42 --split fixed
-### src.training.train --model rf --k 4 --seed 42 --split fixed
-### src.training.train_cnn --seed 42 --split dinuc --dataset data/processed/dataset_dinuc.tsv
-### src.training.train_cnn --seed 42 --split fixed

@@ -1,4 +1,4 @@
-﻿# DNA-ElementFinder 开发日志
+# DNA-ElementFinder 开发日志
 
 ## 2026-12-08：界面排版优化（层次 / 语义色 / 字号）
 
@@ -14,6 +14,9 @@
   ②PROMOTER LAB 重排为“简介 → 数据/结论两栏 → 全宽基准表 → 消融面板”，
   消除左栏下方大片空白；③基准表补全六项指标（Acc/Prec/Rec/F1/AUC/MCC）填满整宽；
   ④数字字体从 Orbitron 换成 Share Tech Mono（Orbitron 的几何数字在小字号下像方框）。
+- 新增 `docs/界面使用说明.md`：启动方式、四页导航、输入规范（300 bp / ACGTN / 多条 / BOM）、
+  分数解读（CNN/RF 概率阈值 0.5、SVM margin 阈值 0）、结果与历史 CSV、消融面板口径、
+  常见错误提示与模型训练命令；README 的 Web 章节加链接。
 
 ## 2026-12-08：补测试与清路径
 

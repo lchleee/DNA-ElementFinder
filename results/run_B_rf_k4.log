@@ -1,8 +1,0 @@
-[1] 数据加载：共 59075 条（train=23923, val=16326, test=18826）
-[2] 提取 4-mer 特征（256 维）...
-    特征矩阵 (59075, 256)，耗时 2.6s
-[3] 训练 RF（seed=42）...
-    训练耗时 4.6s
-[4] 验证集指标： {'accuracy': 0.7887, 'precision': 0.8647, 'recall': 0.6837, 'f1': 0.7636, 'roc_auc': 0.869, 'mcc': 0.5903}
-    测试集指标： {'accuracy': 0.7541, 'precision': 0.8, 'recall': 0.6761, 'f1': 0.7328, 'roc_auc': 0.8254, 'mcc': 0.5142}
-[5] 已保存：模型 rf_k4_seed42_fixed.joblib，指标 E4_fixed_rf_k4_seed42_fixed.json，ROC 图 roc_E4_fixed_rf_k4_seed42_fixed.png
