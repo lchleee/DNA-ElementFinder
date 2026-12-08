@@ -1,8 +1,8 @@
 {
-  "experiment": "E4_dinuc",
+  "experiment": "E3_dinuc",
   "model": "rf",
-  "features": "4-mer frequency",
-  "n_features": 256,
+  "features": "3-mer frequency",
+  "n_features": 64,
   "seed": 42,
   "split_method": "dinuc",
   "split_file": "data\\splits\\split_dinuc.tsv",
@@ -14,43 +14,43 @@
     "n_estimators": 500,
     "n_jobs": -1
   },
-  "train_seconds": 7.26,
-  "model_path": "models\\random_forest\\rf_k4_seed42_dinuc.joblib",
+  "train_seconds": 4.81,
+  "model_path": "models\\random_forest\\rf_k3_seed42_dinuc.joblib",
   "val_metrics": {
-    "accuracy": 0.6835031299864981,
-    "precision": 0.6896726719106826,
-    "recall": 0.6672394746532466,
-    "f1": 0.678270634475014,
-    "roc_auc": 0.7537387864505001,
-    "mcc": 0.36720056524305883,
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 0.5042346876150731,
+    "f1": 0.5021084153272627,
+    "roc_auc": 0.5000000000000001,
+    "mcc": 0.0,
     "confusion_matrix": [
       [
-        5701,
-        2446
+        4039,
+        4108
       ],
       [
-        2711,
-        5436
+        4039,
+        4108
       ]
     ],
     "n_samples": 16294,
     "n_positive": 8147
   },
   "test_metrics": {
-    "accuracy": 0.6820359919071451,
-    "precision": 0.692100235981571,
-    "recall": 0.6558406985411565,
-    "f1": 0.6734827774740295,
-    "roc_auc": 0.7509661798253269,
-    "mcc": 0.3645726623180645,
+    "accuracy": 0.5,
+    "precision": 0.5,
+    "recall": 0.49909487807475245,
+    "f1": 0.4995470290434319,
+    "roc_auc": 0.5,
+    "mcc": 0.0,
     "confusion_matrix": [
       [
-        6651,
-        2740
+        4704,
+        4687
       ],
       [
-        3232,
-        6159
+        4704,
+        4687
       ]
     ],
     "n_samples": 18782,

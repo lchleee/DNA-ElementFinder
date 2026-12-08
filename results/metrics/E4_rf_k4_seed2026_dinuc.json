@@ -1,0 +1,65 @@
+{
+  "experiment": "E4_dinuc",
+  "model": "rf",
+  "features": "4-mer frequency",
+  "n_features": 256,
+  "seed": 2026,
+  "split_method": "dinuc",
+  "split_file": "data\\splits\\split_dinuc.tsv",
+  "dataset_file": "data\\processed\\dataset_dinuc.tsv",
+  "n_train": 23880,
+  "n_val": 16294,
+  "n_test": 18782,
+  "params": {
+    "n_estimators": 500,
+    "n_jobs": -1
+  },
+  "train_seconds": 4.77,
+  "model_path": "models\\random_forest\\rf_k4_seed2026_dinuc.joblib",
+  "val_metrics": {
+    "accuracy": 0.6886584018657175,
+    "precision": 0.6942618806875632,
+    "recall": 0.6742359150607585,
+    "f1": 0.684102372501401,
+    "roc_auc": 0.7575005376007201,
+    "mcc": 0.37747387167469176,
+    "confusion_matrix": [
+      [
+        5728,
+        2419
+      ],
+      [
+        2654,
+        5493
+      ]
+    ],
+    "n_samples": 16294,
+    "n_positive": 8147
+  },
+  "test_metrics": {
+    "accuracy": 0.6790011713342562,
+    "precision": 0.6879052090319696,
+    "recall": 0.6553082738792461,
+    "f1": 0.671211212302994,
+    "roc_auc": 0.747050247746136,
+    "mcc": 0.3584049524718946,
+    "confusion_matrix": [
+      [
+        6599,
+        2792
+      ],
+      [
+        3237,
+        6154
+      ]
+    ],
+    "n_samples": 18782,
+    "n_positive": 9391
+  },
+  "environment": {
+    "python": "3.11.18",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

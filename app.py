@@ -41,11 +41,16 @@ RED = "#ff5a5a"
 MONO = "'Share Tech Mono', 'JetBrains Mono', Consolas, monospace"
 
 METRICS_FALLBACK = {
-    "E1 SVM + 3-mer": {"acc": 0.7650, "auc": 0.8355, "mcc": 0.5330},
-    "E2 SVM + 4-mer": {"acc": 0.7769, "auc": 0.8492, "mcc": 0.5560},
-    "E3 RF + 3-mer": {"acc": 0.7583, "auc": 0.8237, "mcc": 0.5210},
-    "E4 RF + 4-mer": {"acc": 0.7544, "auc": 0.8254, "mcc": 0.5143},
-    "E5 CNN": {"acc": 0.7988, "auc": 0.8868, "mcc": 0.6022},
+    "E1 SVM + 3-mer": {"accuracy": 0.7368, "precision": 0.7470, "recall": 0.7143,
+                       "f1": 0.7303, "roc_auc": 0.8119, "mcc": 0.4739},
+    "E2 SVM + 4-mer": {"accuracy": 0.7538, "precision": 0.7686, "recall": 0.7246,
+                       "f1": 0.7460, "roc_auc": 0.8303, "mcc": 0.5083},
+    "E3 RF + 3-mer": {"accuracy": 0.7310, "precision": 0.7432, "recall": 0.7042,
+                      "f1": 0.7232, "roc_auc": 0.8060, "mcc": 0.4626},
+    "E4 RF + 4-mer": {"accuracy": 0.7311, "precision": 0.7393, "recall": 0.7121,
+                      "f1": 0.7254, "roc_auc": 0.8042, "mcc": 0.4624},
+    "E5 CNN": {"accuracy": 0.7923, "precision": 0.7779, "recall": 0.8171,
+               "f1": 0.7970, "roc_auc": 0.8769, "mcc": 0.5855},
 }
 BASE_COLORS = {"A": "#4fd8ff", "C": GREEN, "G": ORANGE, "T": "#b080ff", "N": "#7f95ab"}
 BASE_NAMES = {"A": "Adenine", "C": "Cytosine", "G": "Guanine", "T": "Thymine"}
@@ -80,6 +85,10 @@ st.markdown(
     f"""
     <style>
         {FONTS}
+        /* 中文回退：内联 font-family:'Rajdhani' 的元素改走系统字体，避免 CJK 回退成衬线 */
+        .stApp [style*="Rajdhani"] {{
+            font-family:'Segoe UI','Microsoft YaHei','PingFang SC','Hiragino Sans GB',sans-serif !important;
+        }}
         .stApp {{
             background: {BG};
             background-image:
@@ -96,14 +105,17 @@ st.markdown(
 
         /* 面板 */
         .panel {{
-            background:{PANEL}; border:1px solid {PANEL_BORDER}; border-radius:10px;
-            overflow:hidden; margin-bottom:16px;
+            background:linear-gradient(180deg, rgba(12,22,38,.78), rgba(9,17,30,.72));
+            border:1px solid rgba(90,140,190,.20); border-radius:10px;
+            box-shadow:0 1px 0 rgba(255,255,255,.03) inset, 0 10px 30px rgba(0,0,0,.28);
+            overflow:hidden; margin-bottom:22px;
         }}
         .ph {{
             display:flex; align-items:center; justify-content:space-between;
-            padding:10px 14px; border-bottom:1px solid {LINE};
+            padding:12px 16px; border-bottom:1px solid {LINE};
+            background:rgba(9,18,32,.45);
         }}
-        .ph .t {{ font-size:11.5px; letter-spacing:2.5px; font-weight:700; color:#bcd6ee;
+        .ph .t {{ font-size:12px; letter-spacing:2.2px; font-weight:700; color:#bcd6ee;
             font-family:'Rajdhani','Segoe UI',sans-serif; }}
         .chip {{ font-size:10px; letter-spacing:1px; padding:3px 9px; border-radius:4px;
             font-weight:700; font-family:'Rajdhani','Segoe UI',sans-serif; }}
@@ -140,15 +152,15 @@ st.markdown(
         /* 统计卡 */
         .stats {{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:{LINE}; }}
         .stat {{ background:rgba(8,16,28,.55); padding:14px 14px 12px; }}
-        .stat .v {{ font-family:'Orbitron','Rajdhani','Segoe UI',sans-serif; font-size:22px;
-            font-weight:700; color:#eef7ff; }}
+        .stat .v {{ font-family:{MONO}; font-size:22px;
+            font-weight:400; color:#eef7ff; letter-spacing:.5px; }}
         .stat .v small {{ font-size:12px; color:{DIM}; font-weight:500; }}
         .stat .l {{ font-size:10px; color:{DIM}; letter-spacing:1px; margin-top:4px;
             font-family:'Rajdhani','Segoe UI',sans-serif; }}
         .hstat {{ background:rgba(8,16,28,.55); border:1px solid {LINE};
             border-radius:8px; padding:12px 14px; }}
-        .hstat .v {{ font-family:'Orbitron','Rajdhani','Segoe UI',sans-serif; font-size:18px;
-            font-weight:700; color:#eef7ff; }}
+        .hstat .v {{ font-family:{MONO}; font-size:18px;
+            font-weight:400; color:#eef7ff; letter-spacing:.4px; }}
         .hstat .l {{ font-size:10px; color:{DIM}; letter-spacing:1px; margin-top:3px;
             white-space:nowrap; font-family:'Rajdhani','Segoe UI',sans-serif; }}
 
@@ -264,13 +276,40 @@ st.markdown(
 
         /* 面板内表格（模型基准表） */
         .bench {{ width:100%; border-collapse:collapse;
-            font-family:'Rajdhani', sans-serif; }}
-        .bench th {{ text-align:left; padding:9px 14px; font-size:10.5px; letter-spacing:1px;
+            font-family:'Rajdhani','Segoe UI','Microsoft YaHei',sans-serif; }}
+        .bench th {{ text-align:left; padding:9px 14px; font-size:11px; letter-spacing:1px;
             color:{DIM}; font-weight:700; border-bottom:1px solid {LINE}; white-space:nowrap; }}
-        .bench td {{ padding:9px 14px; font-size:12.5px; color:{TXT};
+        .bench td {{ padding:9px 14px; font-size:13px; color:{TXT};
             border-top:1px solid rgba(110,160,210,.1); }}
-        .bench th.num, .bench td.num {{ text-align:right; font-family:{MONO}; font-size:11.5px; }}
+        .bench th.num, .bench td.num {{ text-align:right; font-family:{MONO}; font-size:12.5px;
+            font-variant-numeric:tabular-nums; }}
         .bench tbody tr:hover td {{ background:rgba(40,90,150,.12); }}
+
+        /* 语义色：正/负/警示/中性 */
+        .d-pos {{ color:{GREEN}; }}
+        .d-neg {{ color:{RED}; }}
+        .d-warn {{ color:{ORANGE}; }}
+        .d-dim {{ color:{DIM}; }}
+
+        /* 消融面板：卡片 + 双栏紧凑表 */
+        .acards {{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:4px 0 16px; }}
+        .acard {{ background:rgba(8,16,28,.55); border:1px solid {LINE}; border-radius:8px;
+            padding:12px 14px; min-height:86px; }}
+        .acard .v {{ font-family:{MONO}; font-size:21px;
+            font-weight:400; color:#eef7ff; font-variant-numeric:tabular-nums;
+            letter-spacing:.5px; }}
+        .acard .v small {{ font-size:11px; color:{DIM}; font-weight:500; }}
+        .acard .l {{ font-size:10.5px; color:{DIM}; letter-spacing:.8px; margin-top:5px; }}
+        .atables {{ display:grid; grid-template-columns:1fr 1fr; gap:16px;
+            border-top:1px solid {LINE}; padding-top:14px; }}
+        .atables .atable {{ min-width:0; }}
+        .atables .t {{ font-size:11px; letter-spacing:1.2px; color:#7fc4ff; margin-bottom:6px; }}
+        .gc-line {{ margin-top:14px; padding-top:10px; border-top:1px solid {LINE};
+            color:{DIM}; font-size:11.5px; letter-spacing:.2px; }}
+        @media (max-width:1100px) {{
+            .acards {{ grid-template-columns:repeat(2,1fr); }}
+            .atables {{ grid-template-columns:1fr; }}
+        }}
 
         /* 预生成图片：统一卡片边框，避免白底图片直接压在深色页面上 */
         div[data-testid="stImage"] img {{ border:1px solid rgba(110,160,210,.28);
@@ -282,7 +321,8 @@ st.markdown(
         [data-testid="stDecoration"],
         #MainMenu, footer {{ display:none !important; }}
         div[data-testid="stAppViewBlockContainer"],
-        .block-container {{ padding-top:1.4rem !important; }}
+        .block-container {{ padding-top:1.4rem !important;
+            max-width:1360px !important; margin-left:auto !important; margin-right:auto !important; }}
 
         /* 顶栏：logo + 导航固定两列同排（grid），窄窗口也不会换行或重叠 */
         div[data-testid="stHorizontalBlock"]:has(div[style*="Orbitron"]) {{
@@ -344,9 +384,145 @@ def load_metrics_table() -> pd.DataFrame:
         except (OSError, ValueError):
             rec = {}
         m = rec.get("test_metrics") or METRICS_FALLBACK[name]
-        rows.append({"model": name, "Accuracy": m["accuracy"], "ROC-AUC": m["roc_auc"],
-                     "MCC": m["mcc"]})
+        rows.append({"model": name, "Accuracy": m["accuracy"],
+                     "Precision": m.get("precision"), "Recall": m.get("recall"),
+                     "F1": m.get("f1"), "ROC-AUC": m["roc_auc"], "MCC": m["mcc"]})
     return pd.DataFrame(rows)
+
+
+@st.cache_data(show_spinner=False)
+def load_summary(name: str) -> dict | None:
+    """读取 results/metrics 下的汇总 JSON；缺失或损坏时返回 None，界面给出降级提示。"""
+    import json
+
+    try:
+        return json.loads((REPO / "results" / "metrics" / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _num(x, digits: int = 4) -> str:
+    return "—" if x is None else f"{x:.{digits}f}"
+
+
+def _signed(x, digits: int = 4) -> str:
+    return "—" if x is None else f"{x:+.{digits}f}"
+
+
+def _acard(label: str, value: str, sub: str = "") -> str:
+    sub_html = (f"<div class='l' style='letter-spacing:0;margin-top:2px'>{sub}</div>"
+                if sub else "")
+    return (f"<div class='acard'><div class='v'>{value}</div>"
+            f"<div class='l'>{label}</div>{sub_html}</div>")
+
+
+def _delta_class(x) -> str:
+    if x is None:
+        return "d-dim"
+    if x > 1e-9:
+        return "d-pos"
+    if x < -1e-9:
+        return "d-neg"
+    return "d-dim"
+
+
+def ablation_panel_html() -> str:
+    """A/B 消融、真泄漏对照与 GC 分箱统计（数字全部来自 results/metrics 的汇总 JSON）。"""
+    ab = load_summary("summary_ablation.json")
+    leak = load_summary("summary_leak_control.json")
+    stats = load_summary("dataset_stats.json")
+    cards: list[str] = []
+    tables: list[str] = []
+    gc_line = ""
+
+    agg = (ab or {}).get("aggregate") or {}
+    agg_chrom = {r["model"]: r for r in agg.get("chromosome", [])}
+    agg_dinuc = {r["model"]: r for r in agg.get("dinuc", [])}
+
+    if ab and ab.get("A_dinuc") and ab.get("B_fixed"):
+        b_map = {r["model"]: r for r in ab["B_fixed"]}
+        rows = ""
+        for r in ab["A_dinuc"]:
+            b = b_map.get(r["model"], {})
+            rows += (
+                f"<tr><td>{r['model']}</td>"
+                f"<td class='num'>{_num(r['mcc_chrom'])} → {_num(r['mcc_dinuc'])}</td>"
+                f"<td class='num {_delta_class(r['d_mcc_mean'])}'>"
+                f"{_signed(r['d_mcc_mean'])}±{_num(r['d_mcc_std'])}</td>"
+                f"<td class='num {_delta_class(b.get('d_mcc_mean'))}'>"
+                f"{_signed(b.get('d_mcc_mean'))}±{_num(b.get('d_mcc_std'))}</td></tr>"
+            )
+        e1_dinuc = agg_dinuc.get("E1 SVM+3mer", {})
+        e5_dinuc = agg_dinuc.get("E5 CNN", {})
+        e1_chrom = agg_chrom.get("E1 SVM+3mer", {})
+        e5_chrom = agg_chrom.get("E5 CNN", {})
+        cards.append(_acard("A 组 · 3-mer MCC（重排）", _num(e1_dinuc.get("mcc_mean")),
+                            f"原始 {_num(e1_chrom.get('mcc_mean'))}"))
+        cards.append(_acard("A 组 · CNN MCC（重排）",
+                            f"{_num(e5_dinuc.get('mcc_mean'))}"
+                            f"<small> ±{_num(e5_dinuc.get('mcc_std'))}</small>",
+                            f"原始 {_num(e5_chrom.get('mcc_mean'))}"))
+        tables.append(
+            "<div class='atable'><div class='t'>A/B 消融 · 3 种子均值±std</div>"
+            "<table class='bench'><thead><tr><th>模型</th>"
+            "<th class='num'>原始 → 重排 MCC</th><th class='num'>A 组 ΔMCC</th>"
+            "<th class='num'>B 组 ΔMCC</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table></div>"
+        )
+
+    if leak and leak.get("models"):
+        rows = ""
+        for r in leak["models"]:
+            dm = r.get("d_mcc")
+            da = r.get("d_auc")
+            cls_m = "d-warn" if (dm or 0) > 0.01 else "d-dim"
+            cls_a = "d-warn" if (da or 0) > 0.005 else "d-dim"
+            rows += (
+                f"<tr><td>{r['model']}</td>"
+                f"<td class='num'>{_num(r['mcc_noleak'])} → {_num(r['mcc_leak'])}</td>"
+                f"<td class='num {cls_m}'>{_signed(dm)}</td>"
+                f"<td class='num {cls_a}'>{_signed(da)}</td></tr>"
+            )
+        ds = leak.get("data_stats") or {}
+        n_test = (ds.get("test") or {}).get("n", "—")
+        n_train = (ds.get("noleak") or {}).get("n_train", "—")
+        cards.append(_acard("真泄漏 · 平均 ΔMCC", _signed(leak.get("mean_d_mcc")),
+                            f"测试子集 {n_test} · 训练 {n_train}"))
+        tables.append(
+            "<div class='atable'><div class='t'>真泄漏对照 · 同测试集 / 同训练规模</div>"
+            "<table class='bench'><thead><tr><th>模型</th>"
+            "<th class='num'>无泄漏 → 泄漏 MCC</th><th class='num'>ΔMCC</th>"
+            "<th class='num'>ΔAUC</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table></div>"
+        )
+
+    gm = (stats or {}).get("gc_matching") or {}
+    ov = gm.get("overall") or {}
+    if ov:
+        p = gm.get("params") or {}
+        pct = (ov.get("unmatched_rate") or 0) * 100
+        cards.append(_acard("GC 匹配 · 未匹配率", f"{pct:.2f}<small>%</small>",
+                            f"配对 |ΔGC| {_num(ov.get('pair_abs_gc_diff_mean'))}"))
+        gc_line = (
+            f"<div class='gc-line'>数据 · GC 分箱（箱宽 {p.get('bin_width')}、容差 "
+            f"±{p.get('tolerance_bins')} 箱）：同箱 {ov.get('matched_same_bin', 0):,} · "
+            f"容差 {ov.get('matched_with_tolerance', 0):,} · 随机回填 "
+            f"{ov.get('filled_random', 0):,}</div>"
+        )
+
+    if not cards and not tables:
+        return ""
+    body = ""
+    if cards:
+        body += f"<div class='acards'>{''.join(cards)}</div>"
+    if tables:
+        body += f"<div class='atables'>{''.join(tables)}</div>"
+    body += gc_line
+    return (
+        "<div class='panel'><div class='ph'><span class='t'>ABLATION & VALIDATION</span>"
+        "<span class='chip info'>3-SEED · ABLATION · LEAKAGE</span></div>"
+        f"<div style='padding:14px 16px 16px'>{body}</div></div>"
+    )
 
 
 def seq_stats(seq: str) -> dict:
@@ -682,7 +858,7 @@ def render_subpage(pg: str) -> None:
             <div class="prose" style="padding:14px;font-family:'Rajdhani';
             color:{TXT};font-size:.92rem;line-height:1.9;">DNA-ElementFinder 是一个人类 DNA
             启动子识别系统：基于 EPDnew v006 启动子注释（hg38，29,598 个 TSS）构建
-            59,075 条 300 bp 窗口样本（上游 250 / 下游 50，负链取反向互补），GC 含量匹配
+            59,074 条 300 bp 窗口样本（上游 250 / 下游 50，负链取反向互补），GC 分箱匹配
             采样构建负样本；在按染色体分组的严格划分下对比 k-mer+SVM、k-mer+RF 与 1D CNN
             三类模型，并通过多种子重复、随机划分泄漏对照（E6）与可靠性图保证评价可信。
             <br><br>
@@ -699,35 +875,45 @@ def render_subpage(pg: str) -> None:
                         f'</span><span class="chip info">PIPELINE</span></div>'
                         f'<div class="prose" style="padding:12px 14px;'
                         f"font-family:'Rajdhani';color:{TXT};font-size:.86rem;line-height:2;\">"
-                        '· 数据：EPDnew v006 + UCSC hg38，清洗后 59,075 条（正 29,478 / 负 29,597）<br>'
-                        '· 划分：按染色体（chr1-7 训练 / chr8-14 验证 / 其余测试），杜绝同源泄漏<br>'
+                        '· 数据：EPDnew v006 + UCSC hg38，清洗后 59,074 条（正 29,478 / 负 29,596）<br>'
+                        '· 划分：按染色体（chr1-7 训练 / chr8-14 验证 / 其余测试），降低染色体级泄漏<br>'
                         '· 特征：3/4-mer 频率（SVM、RF）；one-hot 编码，N→0.25（CNN）<br>'
                         '· 模型：SVM-RBF、RF-500 树、轻量 1D CNN（3 卷积块，34k 参数）<br>'
                         '· 评价：Acc / Precision / Recall / F1 / ROC-AUC / MCC，3 种子重复</div>'
                         f'</div>', unsafe_allow_html=True)
         with rt:
-            bench = load_metrics_table()
-            bench_rows = "".join(
-                f"<tr><td>{r['model']}</td><td class='num'>{r['Accuracy']:.4f}</td>"
-                f"<td class='num'>{r['ROC-AUC']:.4f}</td>"
-                f"<td class='num'>{r['MCC']:.4f}</td></tr>"
-                for _, r in bench.iterrows()
-            )
-            st.markdown(
-                f'<div class="panel"><div class="ph"><span class="t">MODEL BENCHMARK</span>'
-                f'<span class="chip ok">SEED 42 · CHROMOSOME</span></div>'
-                f'<table class="bench"><thead><tr><th>模型</th><th class="num">Accuracy</th>'
-                f'<th class="num">ROC-AUC</th><th class="num">MCC</th></tr></thead>'
-                f'<tbody>{bench_rows}</tbody></table></div>',
-                unsafe_allow_html=True)
             st.markdown(f'<div class="panel"><div class="ph"><span class="t">KEY FINDINGS'
                         f'</span></div><div class="prose" style="padding:12px 14px;'
-                        f"font-family:'Rajdhani';color:{TXT};font-size:.84rem;line-height:2;\">"
-                        '· CNN（E5）六项指标全面领先：MCC 0.6022 / AUC 0.8868<br>'
-                        '· 随机划分全线虚高（ΔMCC +0.048 ~ +0.081），模型越强膨胀越大<br>'
-                        '· RF 校准最佳（ECE 0.022），CNN 偏乐观（ECE 0.088）<br>'
-                        '· 模型主要依赖 CpG/GC 组成而非精确共识基序</div></div>',
+                        f"font-family:'Rajdhani';color:{TXT};font-size:.84rem;line-height:1.9;\">"
+                        '· CNN（E5）六项指标全面领先：MCC 0.5855 / AUC 0.8769<br>'
+                        '· 随机划分全线虚高（ΔMCC +0.044 ~ +0.065）<br>'
+                        '· RF 校准较好（ECE 0.031 ~ 0.052），CNN 略偏乐观（ECE 0.049）<br>'
+                        '· k-mer 基线主要依赖 CpG/GC 组成（A 组归零），CNN 在组成对齐后仍保持判别力</div></div>',
                         unsafe_allow_html=True)
+
+        bench = load_metrics_table()
+        bench_rows = "".join(
+            f"<tr><td>{r['model']}</td>"
+            f"<td class='num'>{r['Accuracy']:.4f}</td>"
+            f"<td class='num'>{r['Precision']:.4f}</td>"
+            f"<td class='num'>{r['Recall']:.4f}</td>"
+            f"<td class='num'>{r['F1']:.4f}</td>"
+            f"<td class='num'>{r['ROC-AUC']:.4f}</td>"
+            f"<td class='num'>{r['MCC']:.4f}</td></tr>"
+            for _, r in bench.iterrows()
+        )
+        st.markdown(
+            f'<div class="panel"><div class="ph"><span class="t">MODEL BENCHMARK</span>'
+            f'<span class="chip ok">SEED 42 · CHROMOSOME · TEST 18,824</span></div>'
+            f'<table class="bench"><thead><tr><th>模型</th><th class="num">Accuracy</th>'
+            f'<th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th>'
+            f'<th class="num">ROC-AUC</th><th class="num">MCC</th></tr></thead>'
+            f'<tbody>{bench_rows}</tbody></table></div>',
+            unsafe_allow_html=True)
+
+        ablation_panel = ablation_panel_html()
+        if ablation_panel:
+            st.markdown(ablation_panel, unsafe_allow_html=True)
     elif pg == "saliency":
         st.markdown(
             f"""<div class="panel"><div class="ph"><span class="t">SALIENCY METHOD</span>
@@ -746,20 +932,21 @@ def render_subpage(pg: str) -> None:
             st.markdown(f'<div class="panel"><div class="ph"><span class="t">FINDINGS · '
                         f'WHERE THE MODEL LOOKS</span></div><div style="padding:12px 14px;'
                         f"font-family:'Rajdhani';color:{TXT};font-size:.84rem;line-height:2;\">"
-                        f'· 测试集 18,826 条的重要性集中于核心启动子区 -50..+50，'
+                        f'· 测试集 18,824 条的重要性集中于核心启动子区 -50..+50，'
                         f'上游 -250..-50 几乎无贡献<br>'
                         '· top500 高分正样本聚合 Logo：全局 G/C 主导，TATA 规范位置出现 '
                         'A 堆积峰<br>· 位置匹配对照下 TATAAA / BRE / Inr 回收均不富集'
-                        '（0.76–1.10 倍）</div></div>', unsafe_allow_html=True)
+                        '（0.59–0.92 倍，配对置换 p<1e-4）</div></div>', unsafe_allow_html=True)
         with b:
             st.markdown(f'<div class="panel"><div class="ph"><span class="t">MOTIF RECOVERY'
                         f'</span><span class="chip warn">NEGATIVE RESULT</span></div>'
                         f'<div style="padding:12px 14px;font-family:\'Rajdhani\';'
                         f'color:{TXT};font-size:.84rem;line-height:2;">'
                         '· 高贡献位置对三种已知核心启动子基序的回收不富集（诚实报告）<br>'
-                        '· 与 RF 特征重要性（CpG k-mer 主导）、GC 残差、Logo 证据互洽：<br>'
-                        '· 结论：模型依赖 TSS 邻域的 GC/CpG 组成信号与"软化"碱基偏好，'
-                        '而非精确匹配共识基序</div></div>', unsafe_allow_html=True)
+                        '· 与 RF 特征重要性（top5 仍以 CG 开头但权重分散）、A 组组成对齐后 '
+                        '3-mer 归零、Logo 证据互洽：<br>'
+                        '· 结论：k-mer 基线主要依赖 TSS 邻域的 GC/CpG 组成（A 组归零），'
+                        'CNN 在组成对齐后仍保持判别力；两者都不依赖精确共识基序</div></div>', unsafe_allow_html=True)
         st.markdown(f'<div class="panel"><div class="ph"><span class="t">PRECOMPUTED FIGURES'
                     f'</span><span class="chip info">RESULTS / FIGURES</span></div>'
                     f'<div class="prose" style="padding:12px 14px;'
@@ -863,7 +1050,7 @@ with c1:
               <div class="l">MCC (TEST, E5)</div></div>
             <div class="stat"><div class="v">{m["ROC-AUC"]:.3f}</div>
               <div class="l">ROC-AUC (TEST)</div></div>
-            <div class="stat"><div class="v">59,075</div>
+            <div class="stat"><div class="v">59,074</div>
               <div class="l">TRAINING SAMPLES</div></div>
             <div class="stat"><div class="v">300 <small>bp</small></div>
               <div class="l">INPUT WINDOW</div></div>

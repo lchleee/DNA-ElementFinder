@@ -1,316 +1,1305 @@
 {
+  "seeds": [
+    42,
+    7,
+    2026
+  ],
   "A_dinuc": [
     {
       "model": "E1 SVM+3mer",
-      "mcc_chrom": 0.533,
+      "mcc_chrom": 0.4739,
       "mcc_dinuc": 0.0,
-      "d_mcc": -0.533,
-      "auc_chrom": 0.8355,
-      "auc_dinuc": 0.5,
-      "d_auc": -0.3355
+      "d_mcc_mean": -0.4739,
+      "d_mcc_std": 0.0,
+      "d_auc_mean": -0.3119,
+      "d_auc_std": 0.0,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.4739,
+          "mcc_dinuc": 0.0,
+          "d_mcc": -0.4739
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.4739,
+          "mcc_dinuc": 0.0,
+          "d_mcc": -0.4739
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.4739,
+          "mcc_dinuc": 0.0,
+          "d_mcc": -0.4739
+        }
+      ],
+      "n_train": 23880,
+      "n_test": 18782
     },
     {
       "model": "E2 SVM+4mer",
-      "mcc_chrom": 0.556,
+      "mcc_chrom": 0.5083,
       "mcc_dinuc": 0.462,
-      "d_mcc": -0.094,
-      "auc_chrom": 0.8492,
-      "auc_dinuc": 0.8102,
-      "d_auc": -0.039
+      "d_mcc_mean": -0.0463,
+      "d_mcc_std": 0.0,
+      "d_auc_mean": -0.0201,
+      "d_auc_std": 0.0,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.5083,
+          "mcc_dinuc": 0.462,
+          "d_mcc": -0.0463
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.5083,
+          "mcc_dinuc": 0.462,
+          "d_mcc": -0.0463
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.5083,
+          "mcc_dinuc": 0.462,
+          "d_mcc": -0.0463
+        }
+      ],
+      "n_train": 23880,
+      "n_test": 18782
     },
     {
       "model": "E3 RF+3mer",
-      "mcc_chrom": 0.521,
+      "mcc_chrom": 0.4634,
       "mcc_dinuc": 0.0,
-      "d_mcc": -0.521,
-      "auc_chrom": 0.8237,
-      "auc_dinuc": 0.5,
-      "d_auc": -0.3237
+      "d_mcc_mean": -0.4634,
+      "d_mcc_std": 0.0017,
+      "d_auc_mean": -0.3061,
+      "d_auc_std": 0.0001,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.4626,
+          "mcc_dinuc": 0.0,
+          "d_mcc": -0.4626
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.4654,
+          "mcc_dinuc": 0.0,
+          "d_mcc": -0.4654
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.4623,
+          "mcc_dinuc": 0.0,
+          "d_mcc": -0.4623
+        }
+      ],
+      "n_train": 23880,
+      "n_test": 18782
     },
     {
       "model": "E4 RF+4mer",
-      "mcc_chrom": 0.5143,
-      "mcc_dinuc": 0.3646,
-      "d_mcc": -0.1497,
-      "auc_chrom": 0.8254,
-      "auc_dinuc": 0.751,
-      "d_auc": -0.0744
+      "mcc_chrom": 0.4614,
+      "mcc_dinuc": 0.3603,
+      "d_mcc_mean": -0.1011,
+      "d_mcc_std": 0.0028,
+      "d_auc_mean": -0.0558,
+      "d_auc_std": 0.0023,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.4624,
+          "mcc_dinuc": 0.3646,
+          "d_mcc": -0.0978
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.4606,
+          "mcc_dinuc": 0.358,
+          "d_mcc": -0.1026
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.4612,
+          "mcc_dinuc": 0.3584,
+          "d_mcc": -0.1028
+        }
+      ],
+      "n_train": 23880,
+      "n_test": 18782
     },
     {
       "model": "E5 CNN",
-      "mcc_chrom": 0.6022,
-      "mcc_dinuc": 0.6776,
-      "d_mcc": 0.0754,
-      "auc_chrom": 0.8868,
-      "auc_dinuc": 0.9227,
-      "d_auc": 0.0359
+      "mcc_chrom": 0.5992,
+      "mcc_dinuc": 0.686,
+      "d_mcc_mean": 0.0868,
+      "d_mcc_std": 0.0159,
+      "d_auc_mean": 0.0411,
+      "d_auc_std": 0.0076,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.5855,
+          "mcc_dinuc": 0.6776,
+          "d_mcc": 0.0921
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.5948,
+          "mcc_dinuc": 0.6942,
+          "d_mcc": 0.0994
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.6174,
+          "mcc_dinuc": 0.6863,
+          "d_mcc": 0.0689
+        }
+      ],
+      "n_train": 23880,
+      "n_test": 18782
     }
   ],
   "B_fixed": [
     {
       "model": "E1 SVM+3mer",
-      "mcc_chrom": 0.533,
-      "mcc_fixed": 0.5339,
-      "d_mcc": 0.0009,
-      "auc_chrom": 0.8355,
-      "auc_fixed": 0.8346,
-      "d_auc": -0.0009,
+      "mcc_chrom": 0.4739,
+      "mcc_fixed": 0.4776,
+      "d_mcc_mean": 0.0037,
+      "d_mcc_std": 0.0,
+      "d_auc_mean": 0.002,
+      "d_auc_std": 0.0,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.4739,
+          "mcc_fixed": 0.4776,
+          "d_mcc": 0.0037
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.4739,
+          "mcc_fixed": 0.4776,
+          "d_mcc": 0.0037
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.4739,
+          "mcc_fixed": 0.4776,
+          "d_mcc": 0.0037
+        }
+      ],
       "n_train": 23923,
-      "n_test": 18826
+      "n_test": 18824
     },
     {
       "model": "E2 SVM+4mer",
-      "mcc_chrom": 0.556,
-      "mcc_fixed": 0.5559,
-      "d_mcc": -0.0001,
-      "auc_chrom": 0.8492,
-      "auc_fixed": 0.8486,
-      "d_auc": -0.0006,
+      "mcc_chrom": 0.5083,
+      "mcc_fixed": 0.5029,
+      "d_mcc_mean": -0.0054,
+      "d_mcc_std": 0.0,
+      "d_auc_mean": 0.001,
+      "d_auc_std": 0.0,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.5083,
+          "mcc_fixed": 0.5029,
+          "d_mcc": -0.0054
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.5083,
+          "mcc_fixed": 0.5029,
+          "d_mcc": -0.0054
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.5083,
+          "mcc_fixed": 0.5029,
+          "d_mcc": -0.0054
+        }
+      ],
       "n_train": 23923,
-      "n_test": 18826
+      "n_test": 18824
     },
     {
       "model": "E3 RF+3mer",
-      "mcc_chrom": 0.521,
-      "mcc_fixed": 0.5233,
-      "d_mcc": 0.0023,
-      "auc_chrom": 0.8237,
-      "auc_fixed": 0.8238,
-      "d_auc": 0.0001,
+      "mcc_chrom": 0.4634,
+      "mcc_fixed": 0.467,
+      "d_mcc_mean": 0.0036,
+      "d_mcc_std": 0.0033,
+      "d_auc_mean": 0.0009,
+      "d_auc_std": 0.0002,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.4626,
+          "mcc_fixed": 0.466,
+          "d_mcc": 0.0034
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.4654,
+          "mcc_fixed": 0.4658,
+          "d_mcc": 0.0004
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.4623,
+          "mcc_fixed": 0.4693,
+          "d_mcc": 0.007
+        }
+      ],
       "n_train": 23923,
-      "n_test": 18826
+      "n_test": 18824
     },
     {
       "model": "E4 RF+4mer",
-      "mcc_chrom": 0.5143,
-      "mcc_fixed": 0.5142,
-      "d_mcc": -0.0001,
-      "auc_chrom": 0.8254,
-      "auc_fixed": 0.8254,
-      "d_auc": 0.0,
+      "mcc_chrom": 0.4614,
+      "mcc_fixed": 0.4622,
+      "d_mcc_mean": 0.0008,
+      "d_mcc_std": 0.0015,
+      "d_auc_mean": 0.0011,
+      "d_auc_std": 0.0003,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.4624,
+          "mcc_fixed": 0.4623,
+          "d_mcc": -0.0001
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.4606,
+          "mcc_fixed": 0.4631,
+          "d_mcc": 0.0025
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.4612,
+          "mcc_fixed": 0.4612,
+          "d_mcc": 0.0
+        }
+      ],
       "n_train": 23923,
-      "n_test": 18826
+      "n_test": 18824
     },
     {
       "model": "E5 CNN",
-      "mcc_chrom": 0.6022,
-      "mcc_fixed": 0.5898,
-      "d_mcc": -0.0124,
-      "auc_chrom": 0.8868,
-      "auc_fixed": 0.8824,
-      "d_auc": -0.0044,
+      "mcc_chrom": 0.5992,
+      "mcc_fixed": 0.6053,
+      "d_mcc_mean": 0.0061,
+      "d_mcc_std": 0.0146,
+      "d_auc_mean": -0.0001,
+      "d_auc_std": 0.0065,
+      "per_seed": [
+        {
+          "seed": 42,
+          "mcc_chrom": 0.5855,
+          "mcc_fixed": 0.5896,
+          "d_mcc": 0.0041
+        },
+        {
+          "seed": 7,
+          "mcc_chrom": 0.5948,
+          "mcc_fixed": 0.6164,
+          "d_mcc": 0.0216
+        },
+        {
+          "seed": 2026,
+          "mcc_chrom": 0.6174,
+          "mcc_fixed": 0.61,
+          "d_mcc": -0.0074
+        }
+      ],
       "n_train": 23923,
-      "n_test": 18826
+      "n_test": 18824
     }
   ],
-  "raw": {
+  "aggregate": {
     "chromosome": [
       {
         "model": "E1 SVM+3mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.765,
-        "f1": 0.7508,
-        "auc": 0.8355,
-        "mcc": 0.533,
-        "train_s": 14.39
+        "mcc_mean": 0.4739,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.4739,
+          0.4739,
+          0.4739
+        ],
+        "auc_mean": 0.8119,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.8119,
+          0.8119,
+          0.8119
+        ]
       },
       {
         "model": "E2 SVM+4mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7769,
-        "f1": 0.7653,
-        "auc": 0.8492,
-        "mcc": 0.556,
-        "train_s": 165.27
+        "mcc_mean": 0.5083,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.5083,
+          0.5083,
+          0.5083
+        ],
+        "auc_mean": 0.8303,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.8303,
+          0.8303,
+          0.8303
+        ]
       },
       {
         "model": "E3 RF+3mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7583,
-        "f1": 0.7406,
-        "auc": 0.8237,
-        "mcc": 0.521,
-        "train_s": 7.39
+        "mcc_mean": 0.4634,
+        "mcc_std": 0.0017,
+        "mcc_values": [
+          0.4626,
+          0.4654,
+          0.4623
+        ],
+        "auc_mean": 0.8061,
+        "auc_std": 0.0001,
+        "auc_values": [
+          0.806,
+          0.8061,
+          0.8062
+        ]
       },
       {
         "model": "E4 RF+4mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7544,
-        "f1": 0.7343,
-        "auc": 0.8254,
-        "mcc": 0.5143,
-        "train_s": 7.98
+        "mcc_mean": 0.4614,
+        "mcc_std": 0.0009,
+        "mcc_values": [
+          0.4624,
+          0.4606,
+          0.4612
+        ],
+        "auc_mean": 0.8044,
+        "auc_std": 0.0002,
+        "auc_values": [
+          0.8042,
+          0.8044,
+          0.8046
+        ]
       },
       {
         "model": "E5 CNN",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7988,
-        "f1": 0.8099,
-        "auc": 0.8868,
-        "mcc": 0.6022,
-        "train_s": 146.8
+        "mcc_mean": 0.5992,
+        "mcc_std": 0.0164,
+        "mcc_values": [
+          0.5855,
+          0.5948,
+          0.6174
+        ],
+        "auc_mean": 0.8836,
+        "auc_std": 0.0083,
+        "auc_values": [
+          0.8769,
+          0.8811,
+          0.8929
+        ]
       }
     ],
     "dinuc": [
       {
         "model": "E1 SVM+3mer",
-        "n_train": 23880,
-        "n_test": 18782,
-        "acc": 0.5,
-        "f1": 0.492,
-        "auc": 0.5,
-        "mcc": 0.0,
-        "train_s": 48.2
+        "mcc_mean": 0.0,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "auc_mean": 0.5,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.5,
+          0.5,
+          0.5
+        ]
       },
       {
         "model": "E2 SVM+4mer",
-        "n_train": 23880,
-        "n_test": 18782,
-        "acc": 0.7308,
-        "f1": 0.7244,
-        "auc": 0.8102,
-        "mcc": 0.462,
-        "train_s": 148.6
+        "mcc_mean": 0.462,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.462,
+          0.462,
+          0.462
+        ],
+        "auc_mean": 0.8102,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.8102,
+          0.8102,
+          0.8102
+        ]
       },
       {
         "model": "E3 RF+3mer",
-        "n_train": 23880,
-        "n_test": 18782,
-        "acc": 0.5,
-        "f1": 0.4995,
-        "auc": 0.5,
-        "mcc": 0.0,
-        "train_s": 7.6
+        "mcc_mean": 0.0,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "auc_mean": 0.5,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.5,
+          0.5,
+          0.5
+        ]
       },
       {
         "model": "E4 RF+4mer",
-        "n_train": 23880,
-        "n_test": 18782,
-        "acc": 0.682,
-        "f1": 0.6735,
-        "auc": 0.751,
-        "mcc": 0.3646,
-        "train_s": 7.26
+        "mcc_mean": 0.3603,
+        "mcc_std": 0.0037,
+        "mcc_values": [
+          0.3646,
+          0.358,
+          0.3584
+        ],
+        "auc_mean": 0.7486,
+        "auc_std": 0.0021,
+        "auc_values": [
+          0.751,
+          0.7477,
+          0.7471
+        ]
       },
       {
         "model": "E5 CNN",
-        "n_train": 23880,
-        "n_test": 18782,
-        "acc": 0.8382,
-        "f1": 0.8427,
-        "auc": 0.9227,
-        "mcc": 0.6776,
-        "train_s": 117.3
+        "mcc_mean": 0.686,
+        "mcc_std": 0.0083,
+        "mcc_values": [
+          0.6776,
+          0.6942,
+          0.6863
+        ],
+        "auc_mean": 0.9247,
+        "auc_std": 0.0018,
+        "auc_values": [
+          0.9227,
+          0.9263,
+          0.9252
+        ]
       }
     ],
     "fixed": [
       {
         "model": "E1 SVM+3mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.765,
-        "f1": 0.749,
-        "auc": 0.8346,
-        "mcc": 0.5339,
-        "train_s": 23.53
+        "mcc_mean": 0.4776,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.4776,
+          0.4776,
+          0.4776
+        ],
+        "auc_mean": 0.8139,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.8139,
+          0.8139,
+          0.8139
+        ]
       },
       {
         "model": "E2 SVM+4mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7767,
-        "f1": 0.7646,
-        "auc": 0.8486,
-        "mcc": 0.5559,
-        "train_s": 56.31
+        "mcc_mean": 0.5029,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.5029,
+          0.5029,
+          0.5029
+        ],
+        "auc_mean": 0.8313,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.8313,
+          0.8313,
+          0.8313
+        ]
       },
       {
         "model": "E3 RF+3mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7592,
-        "f1": 0.7407,
-        "auc": 0.8238,
-        "mcc": 0.5233,
-        "train_s": 2.94
+        "mcc_mean": 0.467,
+        "mcc_std": 0.002,
+        "mcc_values": [
+          0.466,
+          0.4658,
+          0.4693
+        ],
+        "auc_mean": 0.807,
+        "auc_std": 0.0001,
+        "auc_values": [
+          0.8071,
+          0.807,
+          0.8069
+        ]
       },
       {
         "model": "E4 RF+4mer",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7541,
-        "f1": 0.7328,
-        "auc": 0.8254,
-        "mcc": 0.5142,
-        "train_s": 4.63
+        "mcc_mean": 0.4622,
+        "mcc_std": 0.001,
+        "mcc_values": [
+          0.4623,
+          0.4631,
+          0.4612
+        ],
+        "auc_mean": 0.8055,
+        "auc_std": 0.0004,
+        "auc_values": [
+          0.8052,
+          0.8053,
+          0.806
+        ]
       },
       {
         "model": "E5 CNN",
-        "n_train": 23923,
-        "n_test": 18826,
-        "acc": 0.7935,
-        "f1": 0.8025,
-        "auc": 0.8824,
-        "mcc": 0.5898,
-        "train_s": 115.5
+        "mcc_mean": 0.6053,
+        "mcc_std": 0.014,
+        "mcc_values": [
+          0.5896,
+          0.6164,
+          0.61
+        ],
+        "auc_mean": 0.8835,
+        "auc_std": 0.0072,
+        "auc_values": [
+          0.8752,
+          0.8881,
+          0.8872
+        ]
       }
     ],
     "random": [
       {
         "model": "E1 SVM+3mer",
-        "n_train": 47260,
-        "n_test": 5908,
-        "acc": 0.7874,
-        "f1": 0.7704,
-        "auc": 0.8657,
-        "mcc": 0.5805,
-        "train_s": 76.99
+        "mcc_mean": 0.5179,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.5179,
+          0.5179,
+          0.5179
+        ],
+        "auc_mean": 0.8395,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.8395,
+          0.8395,
+          0.8395
+        ]
       },
       {
         "model": "E2 SVM+4mer",
-        "n_train": 47260,
-        "n_test": 5908,
-        "acc": 0.8003,
-        "f1": 0.7878,
-        "auc": 0.8798,
-        "mcc": 0.6041,
-        "train_s": 265.15
+        "mcc_mean": 0.5528,
+        "mcc_std": 0.0,
+        "mcc_values": [
+          0.5528,
+          0.5528,
+          0.5528
+        ],
+        "auc_mean": 0.8565,
+        "auc_std": 0.0,
+        "auc_values": [
+          0.8565,
+          0.8565,
+          0.8565
+        ]
       },
       {
         "model": "E3 RF+3mer",
-        "n_train": 47260,
-        "n_test": 5908,
-        "acc": 0.7869,
-        "f1": 0.7677,
-        "auc": 0.8577,
-        "mcc": 0.581,
-        "train_s": 5.38
+        "mcc_mean": 0.5128,
+        "mcc_std": 0.0036,
+        "mcc_values": [
+          0.5132,
+          0.5162,
+          0.5091
+        ],
+        "auc_mean": 0.8343,
+        "auc_std": 0.0002,
+        "auc_values": [
+          0.8344,
+          0.8344,
+          0.8341
+        ]
       },
       {
         "model": "E4 RF+4mer",
-        "n_train": 47260,
-        "n_test": 5908,
-        "acc": 0.7849,
-        "f1": 0.7621,
-        "auc": 0.8601,
-        "mcc": 0.5795,
-        "train_s": 9.95
+        "mcc_mean": 0.5167,
+        "mcc_std": 0.001,
+        "mcc_values": [
+          0.5169,
+          0.5176,
+          0.5156
+        ],
+        "auc_mean": 0.8383,
+        "auc_std": 0.0001,
+        "auc_values": [
+          0.8382,
+          0.8383,
+          0.8383
+        ]
       },
       {
         "model": "E5 CNN",
-        "n_train": 47260,
-        "n_test": 5908,
-        "acc": 0.8544,
-        "f1": 0.8544,
-        "auc": 0.9301,
-        "mcc": 0.7089,
-        "train_s": 168.1
+        "mcc_mean": 0.6558,
+        "mcc_std": 0.0128,
+        "mcc_values": [
+          0.6501,
+          0.6705,
+          0.6469
+        ],
+        "auc_mean": 0.9127,
+        "auc_std": 0.0057,
+        "auc_values": [
+          0.9061,
+          0.9164,
+          0.9155
+        ]
       }
     ]
+  },
+  "raw": {
+    "chromosome": {
+      "42": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7368,
+          "f1": 0.7303,
+          "auc": 0.8119,
+          "mcc": 0.4739,
+          "train_s": 52.69
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7538,
+          "f1": 0.746,
+          "auc": 0.8303,
+          "mcc": 0.5083,
+          "train_s": 84.32
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.731,
+          "f1": 0.7232,
+          "auc": 0.806,
+          "mcc": 0.4626,
+          "train_s": 2.87
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7311,
+          "f1": 0.7254,
+          "auc": 0.8042,
+          "mcc": 0.4624,
+          "train_s": 4.57
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7923,
+          "f1": 0.797,
+          "auc": 0.8769,
+          "mcc": 0.5855,
+          "train_s": 115.1
+        }
+      ],
+      "7": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7368,
+          "f1": 0.7303,
+          "auc": 0.8119,
+          "mcc": 0.4739,
+          "train_s": 17.6
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7538,
+          "f1": 0.746,
+          "auc": 0.8303,
+          "mcc": 0.5083,
+          "train_s": 58.4
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7324,
+          "f1": 0.7246,
+          "auc": 0.8061,
+          "mcc": 0.4654,
+          "train_s": 2.78
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7301,
+          "f1": 0.7241,
+          "auc": 0.8044,
+          "mcc": 0.4606,
+          "train_s": 4.43
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7974,
+          "f1": 0.7978,
+          "auc": 0.8811,
+          "mcc": 0.5948,
+          "train_s": 113.6
+        }
+      ],
+      "2026": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7368,
+          "f1": 0.7303,
+          "auc": 0.8119,
+          "mcc": 0.4739,
+          "train_s": 17.06
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7538,
+          "f1": 0.746,
+          "auc": 0.8303,
+          "mcc": 0.5083,
+          "train_s": 56.97
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7309,
+          "f1": 0.7238,
+          "auc": 0.8062,
+          "mcc": 0.4623,
+          "train_s": 2.8
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7305,
+          "f1": 0.7244,
+          "auc": 0.8046,
+          "mcc": 0.4612,
+          "train_s": 4.38
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.8038,
+          "f1": 0.7839,
+          "auc": 0.8929,
+          "mcc": 0.6174,
+          "train_s": 115.8
+        }
+      ]
+    },
+    "dinuc": {
+      "42": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.5,
+          "f1": 0.492,
+          "auc": 0.5,
+          "mcc": 0.0,
+          "train_s": 28.8
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.7308,
+          "f1": 0.7244,
+          "auc": 0.8102,
+          "mcc": 0.462,
+          "train_s": 93.63
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.5,
+          "f1": 0.4995,
+          "auc": 0.5,
+          "mcc": 0.0,
+          "train_s": 4.81
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.682,
+          "f1": 0.6735,
+          "auc": 0.751,
+          "mcc": 0.3646,
+          "train_s": 4.72
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.8382,
+          "f1": 0.8427,
+          "auc": 0.9227,
+          "mcc": 0.6776,
+          "train_s": 116.3
+        }
+      ],
+      "7": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.5,
+          "f1": 0.492,
+          "auc": 0.5,
+          "mcc": 0.0,
+          "train_s": 40.15
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.7308,
+          "f1": 0.7244,
+          "auc": 0.8102,
+          "mcc": 0.462,
+          "train_s": 233.09
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.5,
+          "f1": 0.5023,
+          "auc": 0.5,
+          "mcc": 0.0,
+          "train_s": 7.38
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.6787,
+          "f1": 0.669,
+          "auc": 0.7477,
+          "mcc": 0.358,
+          "train_s": 6.98
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.8464,
+          "f1": 0.8417,
+          "auc": 0.9263,
+          "mcc": 0.6942,
+          "train_s": 380.4
+        }
+      ],
+      "2026": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.5,
+          "f1": 0.492,
+          "auc": 0.5,
+          "mcc": 0.0,
+          "train_s": 31.58
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.7308,
+          "f1": 0.7244,
+          "auc": 0.8102,
+          "mcc": 0.462,
+          "train_s": 98.47
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.5,
+          "f1": 0.5024,
+          "auc": 0.5,
+          "mcc": 0.0,
+          "train_s": 4.95
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.679,
+          "f1": 0.6712,
+          "auc": 0.7471,
+          "mcc": 0.3584,
+          "train_s": 4.77
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23880,
+          "n_test": 18782,
+          "acc": 0.8428,
+          "f1": 0.8463,
+          "auc": 0.9252,
+          "mcc": 0.6863,
+          "train_s": 121.1
+        }
+      ]
+    },
+    "fixed": {
+      "42": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7386,
+          "f1": 0.7316,
+          "auc": 0.8139,
+          "mcc": 0.4776,
+          "train_s": 18.43
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7511,
+          "f1": 0.7435,
+          "auc": 0.8313,
+          "mcc": 0.5029,
+          "train_s": 58.39
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7327,
+          "f1": 0.7254,
+          "auc": 0.8071,
+          "mcc": 0.466,
+          "train_s": 2.85
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.731,
+          "f1": 0.7247,
+          "auc": 0.8052,
+          "mcc": 0.4623,
+          "train_s": 4.37
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7948,
+          "f1": 0.7953,
+          "auc": 0.8752,
+          "mcc": 0.5896,
+          "train_s": 111.3
+        }
+      ],
+      "7": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7386,
+          "f1": 0.7316,
+          "auc": 0.8139,
+          "mcc": 0.4776,
+          "train_s": 27.93
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7511,
+          "f1": 0.7435,
+          "auc": 0.8313,
+          "mcc": 0.5029,
+          "train_s": 86.1
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7326,
+          "f1": 0.725,
+          "auc": 0.807,
+          "mcc": 0.4658,
+          "train_s": 4.41
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7314,
+          "f1": 0.7245,
+          "auc": 0.8053,
+          "mcc": 0.4631,
+          "train_s": 6.54
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.8076,
+          "f1": 0.801,
+          "auc": 0.8881,
+          "mcc": 0.6164,
+          "train_s": 139.5
+        }
+      ],
+      "2026": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7386,
+          "f1": 0.7316,
+          "auc": 0.8139,
+          "mcc": 0.4776,
+          "train_s": 19.09
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7511,
+          "f1": 0.7435,
+          "auc": 0.8313,
+          "mcc": 0.5029,
+          "train_s": 58.19
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7344,
+          "f1": 0.727,
+          "auc": 0.8069,
+          "mcc": 0.4693,
+          "train_s": 3.03
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.7304,
+          "f1": 0.7234,
+          "auc": 0.806,
+          "mcc": 0.4612,
+          "train_s": 4.6
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 23923,
+          "n_test": 18824,
+          "acc": 0.8048,
+          "f1": 0.8007,
+          "auc": 0.8872,
+          "mcc": 0.61,
+          "train_s": 113.3
+        }
+      ]
+    },
+    "random": {
+      "42": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.759,
+          "f1": 0.7568,
+          "auc": 0.8395,
+          "mcc": 0.5179,
+          "train_s": 85.24
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7764,
+          "f1": 0.7752,
+          "auc": 0.8565,
+          "mcc": 0.5528,
+          "train_s": 338.12
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7566,
+          "f1": 0.7551,
+          "auc": 0.8344,
+          "mcc": 0.5132,
+          "train_s": 5.95
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7585,
+          "f1": 0.7583,
+          "auc": 0.8382,
+          "mcc": 0.5169,
+          "train_s": 10.98
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.8238,
+          "f1": 0.8149,
+          "auc": 0.9061,
+          "mcc": 0.6501,
+          "train_s": 190.8
+        }
+      ],
+      "7": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.759,
+          "f1": 0.7568,
+          "auc": 0.8395,
+          "mcc": 0.5179,
+          "train_s": 82.69
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7764,
+          "f1": 0.7752,
+          "auc": 0.8565,
+          "mcc": 0.5528,
+          "train_s": 291.52
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7581,
+          "f1": 0.7568,
+          "auc": 0.8344,
+          "mcc": 0.5162,
+          "train_s": 5.88
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7588,
+          "f1": 0.7587,
+          "auc": 0.8383,
+          "mcc": 0.5176,
+          "train_s": 10.78
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.8343,
+          "f1": 0.827,
+          "auc": 0.9164,
+          "mcc": 0.6705,
+          "train_s": 187.7
+        }
+      ],
+      "2026": [
+        {
+          "model": "E1 SVM+3mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.759,
+          "f1": 0.7568,
+          "auc": 0.8395,
+          "mcc": 0.5179,
+          "train_s": 81.5
+        },
+        {
+          "model": "E2 SVM+4mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7764,
+          "f1": 0.7752,
+          "auc": 0.8565,
+          "mcc": 0.5528,
+          "train_s": 288.43
+        },
+        {
+          "model": "E3 RF+3mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7546,
+          "f1": 0.7541,
+          "auc": 0.8341,
+          "mcc": 0.5091,
+          "train_s": 5.83
+        },
+        {
+          "model": "E4 RF+4mer",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.7578,
+          "f1": 0.7567,
+          "auc": 0.8383,
+          "mcc": 0.5156,
+          "train_s": 10.77
+        },
+        {
+          "model": "E5 CNN",
+          "n_train": 47259,
+          "n_test": 5908,
+          "acc": 0.8214,
+          "f1": 0.8301,
+          "auc": 0.9155,
+          "mcc": 0.6469,
+          "train_s": 190.0
+        }
+      ]
+    }
   }
 }

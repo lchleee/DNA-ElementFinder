@@ -6,60 +6,60 @@
   "seed": 7,
   "split_method": "chromosome",
   "split_file": "data\\splits\\split_by_chromosome.tsv",
-  "dataset_file": "data/processed/dataset.tsv",
+  "dataset_file": "data\\processed\\dataset.tsv",
   "n_train": 23923,
-  "n_val": 16326,
-  "n_test": 18826,
+  "n_val": 16327,
+  "n_test": 18824,
   "params": {
     "n_estimators": 500,
     "n_jobs": -1
   },
-  "train_seconds": 3.97,
+  "train_seconds": 4.43,
   "model_path": "models\\random_forest\\rf_k4_seed7.joblib",
   "val_metrics": {
-    "accuracy": 0.7892319000367511,
-    "precision": 0.8607789021772463,
-    "recall": 0.6890880078556524,
-    "f1": 0.7654236825959506,
-    "roc_auc": 0.8636714165568122,
-    "mcc": 0.5901179718721385,
+    "accuracy": 0.7640105346971274,
+    "precision": 0.7698592257415787,
+    "recall": 0.7518104823861544,
+    "f1": 0.7607278146929144,
+    "roc_auc": 0.8423187634430062,
+    "mcc": 0.5281414103702451,
     "confusion_matrix": [
       [
-        7271,
-        908
+        6349,
+        1831
       ],
       [
-        2533,
-        5614
+        2022,
+        6125
       ]
     ],
-    "n_samples": 16326,
+    "n_samples": 16327,
     "n_positive": 8147
   },
   "test_metrics": {
-    "accuracy": 0.754435355359609,
-    "precision": 0.796001986590514,
-    "recall": 0.6826749015014375,
-    "f1": 0.7349957007738607,
-    "roc_auc": 0.8244631441089877,
-    "mcc": 0.5139189579765713,
+    "accuracy": 0.7301317467063323,
+    "precision": 0.738995454041468,
+    "recall": 0.7097220743264828,
+    "f1": 0.7240630092341119,
+    "roc_auc": 0.8043900577954789,
+    "mcc": 0.4605731540277225,
     "confusion_matrix": [
       [
-        7792,
-        1643
+        7079,
+        2354
       ],
       [
-        2980,
-        6411
+        2726,
+        6665
       ]
     ],
-    "n_samples": 18826,
+    "n_samples": 18824,
     "n_positive": 9391
   },
   "environment": {
     "python": "3.11.18",
     "sklearn": "1.9.1",
     "numpy": "2.4.6",
-    "platform": "Windows-10-10.0.26200-SP0"
+    "platform": "Windows-10-10.0.26300-SP0"
   }
 }

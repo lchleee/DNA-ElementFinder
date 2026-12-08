@@ -36,12 +36,34 @@ SPLIT_FILES = {
     "random": REPO / "data" / "splits" / "split_random.tsv",
     "dinuc": REPO / "data" / "splits" / "split_dinuc.tsv",
     "fixed": REPO / "data" / "splits" / "split_fixed.tsv",
+    # 真泄漏对照（scripts/build_leak_control.py）：同一测试子集、同一训练规模，
+    # 只改变训练池是否包含测试染色体上的非测试窗口
+    "fixed_noleak": REPO / "data" / "splits" / "split_fixed_noleak.tsv",
+    "fixed_leak": REPO / "data" / "splits" / "split_fixed_leak.tsv",
 }
 METRICS_DIR = REPO / "results" / "metrics"
 FIGURES_DIR = REPO / "results" / "figures"
 MODELS_DIR = REPO / "models"
 
 EXPERIMENT_NO = {("svm", 3): "E1", ("svm", 4): "E2", ("rf", 3): "E3", ("rf", 4): "E4"}
+
+
+def split_suffix(split: str) -> str:
+    """实验/文件名的划分后缀：chromosome 为空，其余为 ``_{split}``。"""
+    return "" if split == "chromosome" else f"_{split}"
+
+
+def experiment_name(model: str, k: int, split: str) -> str:
+    """实验编号（带划分后缀）：E1、E1_random、E1_fixed_leak…"""
+    return EXPERIMENT_NO[(model, k)] + split_suffix(split)
+
+
+def experiment_tag(model: str, k: int, seed: int, split: str) -> str:
+    """指标/模型文件基名，只带一次 split 后缀：E1_svm_k3_seed42_random。
+
+    旧版会把 split 后缀拼两次（E1_random_svm_k3_seed42_random），这里固定为一次。
+    """
+    return f"{EXPERIMENT_NO[(model, k)]}_{model}_k{k}_seed{seed}{split_suffix(split)}"
 
 
 def load_data(split_file: Path,
@@ -76,17 +98,17 @@ def main() -> None:
     parser.add_argument("--k", type=int, required=True, choices=[3, 4])
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--split", default="chromosome",
-                        help="chromosome | random（E6 对照用）| dinuc（A 组）| fixed（B 组）")
+                        help="chromosome | random（E6 对照）| dinuc（A 组）| fixed（B 组）"
+                             "| fixed_noleak / fixed_leak（真泄漏对照两臂）")
     parser.add_argument("--dataset", default=None,
                         help="自定义数据集 TSV，默认 data/processed/dataset.tsv")
     args = parser.parse_args()
 
     cfg = yaml.safe_load((REPO / "config.yaml").read_text(encoding="utf-8"))
     seed = args.seed if args.seed is not None else cfg["training"]["seeds"][0]
-    split_suffix = "" if args.split == "chromosome" else f"_{args.split}"
-    exp = EXPERIMENT_NO[(args.model, args.k)] + split_suffix
+    exp = experiment_name(args.model, args.k, args.split)
     # 文件名只带一次 split 后缀：E1_svm_k3_seed42_random（旧版会生成 ..._random_random）
-    tag = f"{EXPERIMENT_NO[(args.model, args.k)]}_{args.model}_k{args.k}_seed{seed}{split_suffix}"
+    tag = experiment_tag(args.model, args.k, seed, args.split)
 
     dataset_path = Path(args.dataset) if args.dataset else DATASET_TSV
     df, split_map = load_data(SPLIT_FILES[args.split], dataset_path)
@@ -128,7 +150,7 @@ def main() -> None:
 
     model_dir = MODELS_DIR / ("svm" if args.model == "svm" else "random_forest")
     model_dir.mkdir(parents=True, exist_ok=True)
-    model_path = model_dir / f"{args.model}_k{args.k}_seed{seed}{split_suffix}.joblib"
+    model_path = model_dir / f"{args.model}_k{args.k}_seed{seed}{split_suffix(args.split)}.joblib"
     joblib.dump(clf, model_path)
 
     params = (cfg["training"]["svm"] if args.model == "svm" else cfg["training"]["rf"])

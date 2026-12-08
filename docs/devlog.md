@@ -1,4 +1,87 @@
-# DNA-ElementFinder 开发日志
+﻿# DNA-ElementFinder 开发日志
+
+## 2026-12-08：界面排版优化（层次 / 语义色 / 字号）
+
+- `app.py` 全局样式：面板改为渐变底 + 柔和描边 + 阴影，面板间距 16→22px；面板头 padding 10/14→12/16，
+  标题 11.5→12px；正文中文字体回退到 `Segoe UI / Microsoft YaHei`（原来内联 `Rajdhani` 无 CJK 字形，
+  会回退成衬线）；表格字号 12.5→13px、数字列 12.5px + `tabular-nums`。
+- 新增语义色类 `.d-pos/.d-neg/.d-warn/.d-dim`：性能提升绿、下降红、泄漏/警示橙、中性灰。
+- ABLATION & VALIDATION 面板重构为“4 张指标卡 + 双栏紧凑表”：
+  卡片（A 组 3-mer 归零 / A 组 CNN 0.6860±0.0083 / 真泄漏平均 ΔMCC +0.0099 / GC 未匹配率 2.60%），
+  下方左右各一张 4 列表（A/B 与真泄漏），GC 分箱统计收成底部一行；窄屏 1100px 以下卡片 2 列、表格单列。
+- 验证：`AppTest` 四页 0 异常、渲染 CSS 括号 88/88 平衡、`pytest` 32 passed；端口 8601 已重启。
+- **按截图返工**：①页面内容限宽 1360px 居中（原来宽屏下拉满整屏，行太长、卡片空荡）；
+  ②PROMOTER LAB 重排为“简介 → 数据/结论两栏 → 全宽基准表 → 消融面板”，
+  消除左栏下方大片空白；③基准表补全六项指标（Acc/Prec/Rec/F1/AUC/MCC）填满整宽；
+  ④数字字体从 Orbitron 换成 Share Tech Mono（Orbitron 的几何数字在小字号下像方框）。
+
+## 2026-12-08：补测试与清路径
+
+- 新增 `tests/test_pipeline.py`（14 个用例，总数 18→32）：
+  - GC 分箱配对：同箱优先、相邻箱容差、无候选随机回填、候选不重复、候选耗尽返回 −1；
+  - 屏蔽区查询：预计算 `starts` 与默认路径结果一致；
+  - RF 特征重要性：排序、top 截断、小数位、维度校验；
+  - 实验命名：`experiment_tag()` 只带一次 split 后缀（防 `E1_random_..._random` 回归）；
+  - 泄漏划分：两臂共享 5,000 条测试子集、训练/验证固定 23,923/16,327、无泄漏臂训练集不含测试染色体、
+    泄漏臂测试染色体窗口数与 `leak_control_data_stats.json` 一致（缺数据时自动跳过）。
+- `src/training/train.py`：把文件名拼接抽成 `split_suffix()` / `experiment_name()` / `experiment_tag()`，
+  主流程调用同一函数，测试直接覆盖命名规则。
+- `scripts/run_ablation_rest.cmd`：去掉写死的 `D:\学习\...` 与 `D:\conda_envs\...`；改为按脚本位置
+  推导仓库根（`%~dp0..`），解释器用 `%PYTHON%` 或 PATH 里的 `python`，并在开跑前用
+  `import sklearn, torch` 做依赖检查（缺依赖/命中商店版占位符时给出中文提示并 exit 1）。
+  文件改为 ASCII + CRLF，避免 cmd 在 UTF-8/GBK 下解析中文注释出错。
+- `app.py` 数字审计：测试集 18,826→18,824；基序 fold 0.76–1.10→0.59–0.92（补“配对置换 p<1e-4”）；
+  “GC 残差”与“模型依赖 GC/CpG 组成”改为“GC 分箱后残差 0.011；k-mer 基线依赖组成（A 组归零），
+  CNN 在组成对齐后仍保持判别力”；“杜绝同源泄漏”→“降低染色体级泄漏”；“CNN 偏乐观”→“略偏乐观”。
+  用 Streamlit `AppTest` 跑通 OVERVIEW / PROMOTER LAB / SALIENCY LAB / HISTORY 四个页面（0 异常）。
+- `app.py` 新增 **ABLATION & VALIDATION** 面板（PROMOTER LAB 页底部）：三个区块全部从
+  `summary_ablation.json` / `summary_leak_control.json` / `dataset_stats.json` 读取——
+  A/B 三种子均值±std、真泄漏两臂对照、GC 分箱配对统计；任一文件缺失时自动隐藏对应区块，
+  不写死任何数字。`AppTest` 验证面板内容（含 0.4739 / 0.6860 / +0.0099 / 2.60%）正常渲染。
+
+## 2026-12-08：定稿三项——基序统计检验、A/B 多种子、B 组真泄漏对照
+
+- **基序富集加统计检验**（`scripts/saliency_analysis.py`）：对“模型高贡献位置命中率 vs 位置匹配对照命中率”
+  做配对符号翻转置换检验（10,000 次，正态近似 95% CI），对“正/负样本窗口内是否含基序”做 Fisher 精确检验
+  （Woolf 95% CI），结果写入 `saliency_motif_summary.json`。结论：三种基序 fold 0.588 / 0.916 / 0.842
+  （均 < 1，置换 p < 1e-4，方向为负），而 Fisher OR 分别为 1.79 / 1.63 / 1.09（p ≤ 0.006）——
+  基序在正样本中确实更常见，但模型的高贡献位置并不优先落在它们上面，阴性结论有了统计支撑。
+- **A/B 多种子**：补跑 seeds 7/2026 的 dinuc 与 fixed（20 次训练）；`summarize_ablation.py` 改为
+  3 种子均值±std（保留逐种子明细与 raw）。A 组：3-mer 归零、4-mer 0.4620 / 0.3603、CNN 0.6860±0.0083；
+  B 组三种子 |ΔMCC| ≤ 0.0061。
+- **B 组真泄漏对照**：新增 `scripts/build_leak_control.py`——从标准测试集随机抽 5,000 条固定为测试集，
+  训练/验证固定 23,923/16,327；无泄漏臂训练池只含 chr1—14，泄漏臂训练池含测试染色体
+  （chr15+）上的 6,126 条非测试窗口。`train.py` / `train_cnn.py` 新增 `fixed_noleak` / `fixed_leak`
+  两个 split，新增 `scripts/summarize_leak_control.py` 输出 `summary_leak_control.json`。
+  结果：ΔMCC 从 −0.0043（E1）到 +0.0197（E4），均值 **+0.0099**——染色体级近邻泄漏只值约 1 个 MCC 点，
+  E6 的 +0.044~+0.065 虚高主要不是它。
+- 文档：README 补“A/B 多种子”“真泄漏对照”命令块与三条结论；论文 docx/PDF 未改。
+
+## 2026-12-07：GC 分箱配对重做（负样本重建 + 全量重跑）
+
+- **动机**：旧实现是“按 GC 升序贪心 + 高 GC 尾部随机回填”，23.75%（7,031/29,598）正样本走回填，
+  负样本 GC 均值 0.531 vs 正样本 0.612（差 0.081），“模型依赖 GC 组成”无法排除。
+- **实现**（`src/data/preprocess.py` 新增 `assign_negatives_by_gc`）：
+  - 正负样本按 GC 分箱（箱宽 0.02，50 箱），箱内随机一一配对；
+  - 同箱候选不足时按距离向两侧逐箱扩展，容差 ±2 箱；
+  - 仍无候选者从未用候选随机回填，逐染色体记录未匹配率；
+  - 候选池 = 正样本数 × 120（`config.yaml` 新增 `negative_candidate_multiplier`）；`masked()`
+    的区间起点改为每染色体预计算一次，避免每个候选重建列表（同一构建从数分钟降到 88 s）；
+  - `dataset_stats.json` 新增 `gc_matching`（params / overall / per_chromosome），记录同箱、容差、
+    回填数量、未匹配率、配对 |ΔGC| 均值/P90 与容差分布。
+- **结果**：59,074 条（正 29,478 / 负 29,596）；同箱 28,434 / 容差 395 / 随机回填 769（**2.60%**，
+  旧 23.75%）；负样本 GC 均值 **0.6006** vs 正样本 **0.6119**（差 **0.011**，旧 0.081）；
+  配对 |ΔGC| 均值 0.017、P90 0.013。
+- **全量重跑**：`run_all_experiments.py --skip-data --with-ablation`（45 步：33 步主实验 + 12 步 A/B），
+  耗时 77 min，模型、指标 JSON、ROC/可靠性/Saliency 图、基序富集与 RF 特征重要性全部按新数据集重算。
+- **结果变化**（旧 → 新）：E1 MCC 0.5330→0.4739、E2 0.5560→0.5083、E3 0.5210→0.4626、
+  E4 0.5143→0.4624、E5 0.6022→0.5855（多种子 0.6280±0.0230→0.5992±0.0164）；E6 的 ΔMCC
+  由 +0.048~+0.107（seed42 配对）收窄到 +0.044~+0.065（JSON 三种子均值口径为 +0.044~+0.056）；
+  A 组不变（正样本未动，3-mer 仍归零、CNN 0.6776）；
+  基序富集 TATAAA 0.873→0.588、BRE 1.102→0.916、Inr 0.834→0.842；E5 的 ECE 0.0884→0.0485。
+  即 GC 残差消除后任务变难、k-mer 模型掉得最多（约 −0.05 MCC），CNN 掉得最少（−0.017）。
+- **未做**：论文 docx/PDF 未改（本机 Word 的 PDF 导出不可用）；新旧指标对照与论文待改数字见
+  `工作记录_20261207_GC分箱重做.md`。
 
 ## 2026-12-07：补齐 rf_feature_importance.json 生成脚本
 

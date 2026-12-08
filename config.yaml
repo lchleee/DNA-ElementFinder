@@ -8,6 +8,9 @@ data:
   sequence_length: 300          # 序列总长 = upstream + downstream
   negative_ratio: 1.0           # 负样本与正样本数量比
   max_n_ratio: 0.05             # 允许的最大 N 碱基比例，超出则丢弃
+  gc_bin_width: 0.02            # 负样本 GC 分箱宽度（50 箱覆盖 [0,1]）
+  gc_tolerance_bins: 2          # 同箱候选不足时向两侧扩展的最大箱数
+  negative_candidate_multiplier: 120  # 候选池 = 正样本数 × 倍数；越高越能填满高 GC 箱
   random_seed: 42
 
 split:

@@ -1,0 +1,65 @@
+{
+  "experiment": "E2_fixed_leak",
+  "model": "svm",
+  "features": "4-mer frequency",
+  "n_features": 256,
+  "seed": 42,
+  "split_method": "fixed_leak",
+  "split_file": "data\\splits\\split_fixed_leak.tsv",
+  "dataset_file": "data\\processed\\dataset.tsv",
+  "n_train": 23923,
+  "n_val": 16327,
+  "n_test": 5000,
+  "params": {
+    "kernel": "rbf",
+    "C": 1.0
+  },
+  "train_seconds": 128.66,
+  "model_path": "models\\svm\\svm_k4_seed42_fixed_leak.joblib",
+  "val_metrics": {
+    "accuracy": 0.7768726649108838,
+    "precision": 0.7746823069403714,
+    "recall": 0.7789654748740632,
+    "f1": 0.7768179868896649,
+    "roc_auc": 0.8566451925637673,
+    "mcc": 0.5537571061186053,
+    "confusion_matrix": [
+      [
+        6344,
+        1844
+      ],
+      [
+        1799,
+        6340
+      ]
+    ],
+    "n_samples": 16327,
+    "n_positive": 8139
+  },
+  "test_metrics": {
+    "accuracy": 0.7628,
+    "precision": 0.7789256198347108,
+    "recall": 0.7432965299684543,
+    "f1": 0.7606941081517352,
+    "roc_auc": 0.8378846237555819,
+    "mcc": 0.5263849285806858,
+    "confusion_matrix": [
+      [
+        1929,
+        535
+      ],
+      [
+        651,
+        1885
+      ]
+    ],
+    "n_samples": 5000,
+    "n_positive": 2536
+  },
+  "environment": {
+    "python": "3.11.18",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

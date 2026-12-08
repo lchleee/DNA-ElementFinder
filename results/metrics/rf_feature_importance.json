@@ -2,165 +2,165 @@
   "k3": [
     {
       "kmer": "GCG",
-      "importance": 0.075244
+      "importance": 0.04554
     },
     {
       "kmer": "CGC",
-      "importance": 0.061452
-    },
-    {
-      "kmer": "CGG",
-      "importance": 0.045037
-    },
-    {
-      "kmer": "CCG",
-      "importance": 0.035054
-    },
-    {
-      "kmer": "TCG",
-      "importance": 0.024174
+      "importance": 0.041457
     },
     {
       "kmer": "CCA",
-      "importance": 0.020093
-    },
-    {
-      "kmer": "CAG",
-      "importance": 0.018747
-    },
-    {
-      "kmer": "CTG",
-      "importance": 0.018601
-    },
-    {
-      "kmer": "CGA",
-      "importance": 0.018251
-    },
-    {
-      "kmer": "CAC",
-      "importance": 0.017464
+      "importance": 0.029824
     },
     {
       "kmer": "TTT",
-      "importance": 0.017461
+      "importance": 0.024412
     },
     {
-      "kmer": "CAT",
-      "importance": 0.017015
+      "kmer": "CTG",
+      "importance": 0.024286
     },
     {
-      "kmer": "TTC",
-      "importance": 0.016931
+      "kmer": "CAG",
+      "importance": 0.023639
     },
     {
-      "kmer": "CGT",
-      "importance": 0.016555
+      "kmer": "CAC",
+      "importance": 0.022484
     },
     {
-      "kmer": "ATG",
-      "importance": 0.016405
+      "kmer": "CGG",
+      "importance": 0.021623
     },
     {
       "kmer": "TGG",
-      "importance": 0.016003
+      "importance": 0.021422
+    },
+    {
+      "kmer": "TTC",
+      "importance": 0.020328
+    },
+    {
+      "kmer": "CCG",
+      "importance": 0.019828
+    },
+    {
+      "kmer": "TCG",
+      "importance": 0.019571
     },
     {
       "kmer": "AAA",
-      "importance": 0.015224
+      "importance": 0.019128
     },
     {
       "kmer": "GAA",
-      "importance": 0.015083
+      "importance": 0.01779
     },
     {
-      "kmer": "CTT",
-      "importance": 0.014769
+      "kmer": "GGG",
+      "importance": 0.016882
+    },
+    {
+      "kmer": "GTT",
+      "importance": 0.01659
+    },
+    {
+      "kmer": "GCC",
+      "importance": 0.016315
+    },
+    {
+      "kmer": "CCC",
+      "importance": 0.016257
     },
     {
       "kmer": "GGC",
-      "importance": 0.014211
+      "importance": 0.016208
+    },
+    {
+      "kmer": "CGA",
+      "importance": 0.015741
     }
   ],
   "k4": [
     {
       "kmer": "CGCG",
-      "importance": 0.032182
+      "importance": 0.022177
     },
     {
       "kmer": "GCGG",
-      "importance": 0.026722
-    },
-    {
-      "kmer": "CCGC",
-      "importance": 0.024185
+      "importance": 0.013011
     },
     {
       "kmer": "GCGC",
-      "importance": 0.023168
+      "importance": 0.012971
     },
     {
       "kmer": "GGCG",
-      "importance": 0.022461
+      "importance": 0.012089
     },
     {
-      "kmer": "CGCC",
-      "importance": 0.013622
+      "kmer": "CCGC",
+      "importance": 0.011839
     },
     {
-      "kmer": "CGGA",
-      "importance": 0.013042
-    },
-    {
-      "kmer": "TCCG",
-      "importance": 0.012084
-    },
-    {
-      "kmer": "CCGG",
-      "importance": 0.011592
-    },
-    {
-      "kmer": "AGCG",
-      "importance": 0.011172
-    },
-    {
-      "kmer": "CGGC",
-      "importance": 0.010885
-    },
-    {
-      "kmer": "CGCT",
-      "importance": 0.010619
-    },
-    {
-      "kmer": "GCCG",
-      "importance": 0.010278
-    },
-    {
-      "kmer": "CCCG",
-      "importance": 0.008928
-    },
-    {
-      "kmer": "CGGG",
-      "importance": 0.008668
+      "kmer": "CCCA",
+      "importance": 0.01141
     },
     {
       "kmer": "CCTG",
-      "importance": 0.008096
+      "importance": 0.011244
     },
     {
       "kmer": "CAGG",
-      "importance": 0.007647
+      "importance": 0.010822
     },
     {
-      "kmer": "TGCG",
-      "importance": 0.007205
+      "kmer": "CGGA",
+      "importance": 0.010278
     },
     {
-      "kmer": "TTCC",
-      "importance": 0.006598
+      "kmer": "TCCG",
+      "importance": 0.010067
     },
     {
       "kmer": "CCAG",
-      "importance": 0.006471
+      "importance": 0.009775
+    },
+    {
+      "kmer": "CTGG",
+      "importance": 0.008836
+    },
+    {
+      "kmer": "CACC",
+      "importance": 0.008784
+    },
+    {
+      "kmer": "TGGG",
+      "importance": 0.008484
+    },
+    {
+      "kmer": "TTTC",
+      "importance": 0.008455
+    },
+    {
+      "kmer": "CGCC",
+      "importance": 0.007755
+    },
+    {
+      "kmer": "CGCT",
+      "importance": 0.007626
+    },
+    {
+      "kmer": "AGCG",
+      "importance": 0.007383
+    },
+    {
+      "kmer": "GGCC",
+      "importance": 0.007179
+    },
+    {
+      "kmer": "TTCC",
+      "importance": 0.006904
     }
   ]
 }

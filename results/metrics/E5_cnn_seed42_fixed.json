@@ -6,10 +6,10 @@
   "seed": 42,
   "split_method": "fixed",
   "split_file": "data\\splits\\split_fixed.tsv",
-  "dataset_file": "data/processed/dataset.tsv",
+  "dataset_file": "data\\processed\\dataset.tsv",
   "n_train": 23923,
-  "n_val": 16326,
-  "n_test": 18826,
+  "n_val": 16327,
+  "n_test": 18824,
   "params": {
     "batch_size": 64,
     "epochs": 30,
@@ -17,48 +17,48 @@
     "dropout": 0.3,
     "n_parameters": 34017
   },
-  "train_seconds": 115.5,
+  "train_seconds": 111.3,
   "model_path": "models\\cnn\\cnn_seed42_fixed.pt",
-  "best_val_auc": 0.90875,
+  "best_val_auc": 0.89393,
   "history_file": "results\\metrics\\E5_cnn_seed42_fixed_history.json",
   "val_metrics": {
-    "accuracy": 0.8240230307484994,
-    "precision": 0.7980345645543884,
-    "recall": 0.8668711656441718,
-    "f1": 0.8310298182673646,
-    "roc_auc": 0.9087472911889355,
-    "mcc": 0.6505095902582412,
+    "accuracy": 0.8110491823360079,
+    "precision": 0.8033902351677211,
+    "recall": 0.8239471106758081,
+    "f1": 0.8135388334844363,
+    "roc_auc": 0.8939339983642923,
+    "mcc": 0.6222968982641011,
     "confusion_matrix": [
       [
-        6388,
-        1788
+        6512,
+        1647
       ],
       [
-        1085,
-        7065
+        1438,
+        6730
       ]
     ],
-    "n_samples": 16326,
-    "n_positive": 8150
+    "n_samples": 16327,
+    "n_positive": 8168
   },
   "test_metrics": {
-    "accuracy": 0.7935302241580793,
-    "precision": 0.7674961119751167,
-    "recall": 0.8408050260888085,
-    "f1": 0.8024798008028863,
-    "roc_auc": 0.8824148231991786,
-    "mcc": 0.5898331894002324,
+    "accuracy": 0.7947832554186145,
+    "precision": 0.7914382117250105,
+    "recall": 0.799275902459802,
+    "f1": 0.7953377483443709,
+    "roc_auc": 0.8752018379391895,
+    "mcc": 0.5896022984824851,
     "confusion_matrix": [
       [
-        7043,
-        2392
+        7455,
+        1978
       ],
       [
-        1495,
-        7896
+        1885,
+        7506
       ]
     ],
-    "n_samples": 18826,
+    "n_samples": 18824,
     "n_positive": 9391
   },
   "environment": {

@@ -9,7 +9,9 @@
 3. 高分正样本（top500）聚合带符号贡献 -> logomaker Logo（TSS 附近 -60..+21），
    与 TATA/Inr 共识期望位置并排对比；
 4. Motif 富集：每样本重要性 top50 位置 vs 随机 50 位置（seed 42），
-   统计 TATAAA / BRE / Inr 命中率与富集倍数，另附全窗口正负对照。
+   统计 TATAAA / BRE / Inr 命中率与富集倍数，另附全窗口正负对照；
+   并对“高贡献命中率 vs 位置匹配对照命中率”做配对符号翻转置换检验（10,000 次），
+   对“正/负样本窗口内是否含基序”做 Fisher 精确检验，均给出 95% 置信区间。
 
 输出：
     results/figures/saliency_examples.png
@@ -121,11 +123,71 @@ def plot_logo(contrib_pos, seqs, top_idx, out_path):
     plt.close(fig)
 
 
+def _paired_permutation(high: np.ndarray, ctrl: np.ndarray, n_perm: int = 10000,
+                        rng: np.random.Generator | None = None) -> dict:
+    """配对符号翻转置换检验 + 差值的正态近似 95% CI。
+
+    每个样本同时有“模型高贡献位置命中”和“位置匹配对照命中”两个 0/1 结果，
+    原假设为两者可交换：随机翻转每对的差值符号，统计 |均值差| ≥ 观测值的比例。
+    """
+    rng = rng or np.random.default_rng(RNG_SEED)
+    d = (high.astype(np.float32) - ctrl.astype(np.float32))
+    n = len(d)
+    obs = float(d.mean())
+    count = 0
+    batch = 500
+    for start in range(0, n_perm, batch):
+        b = min(batch, n_perm - start)
+        signs = 2.0 * rng.integers(0, 2, size=(b, n), dtype=np.int8) - 1.0
+        perms = signs @ d / n
+        count += int((np.abs(perms) >= abs(obs) - 1e-12).sum())
+    se = float(d.std(ddof=1) / np.sqrt(n)) if n > 1 else 0.0
+    return {
+        "method": "paired sign-flip permutation",
+        "n_permutations": n_perm,
+        "observed_diff": round(obs, 4),
+        "p_two_sided": round((1 + count) / (n_perm + 1), 6),
+        "ci95_low": round(obs - 1.96 * se, 4),
+        "ci95_high": round(obs + 1.96 * se, 4),
+    }
+
+
+def _fisher_presence(pos_on: int, pos_n: int, neg_on: int, neg_n: int) -> dict:
+    """正/负样本窗口内是否含该基序的 Fisher 精确检验（2×2）+ Woolf 95% CI。"""
+    from scipy.stats import fisher_exact
+
+    table = [[pos_on, pos_n - pos_on], [neg_on, neg_n - neg_on]]
+    odds, p_value = fisher_exact(table)
+    a, b = pos_on, pos_n - pos_on
+    c, d = neg_on, neg_n - neg_on
+    if min(a, b, c, d) > 0:
+        log_or = np.log((a * d) / (b * c))
+        se = np.sqrt(1 / a + 1 / b + 1 / c + 1 / d)
+        ci = [round(float(np.exp(log_or - 1.96 * se)), 3),
+              round(float(np.exp(log_or + 1.96 * se)), 3)]
+    else:
+        ci = [None, None]
+    return {
+        "odds_ratio": round(float(odds), 3),
+        "p_value": round(float(p_value), 6),
+        "ci95_low": ci[0],
+        "ci95_high": ci[1],
+        "pos_with_motif": int(pos_on),
+        "pos_total": int(pos_n),
+        "neg_with_motif": int(neg_on),
+        "neg_total": int(neg_n),
+        "table": table,
+    }
+
+
 def motif_enrichment_stats(y, seqs, imp):
     rng = np.random.default_rng(RNG_SEED)
     n = len(seqs)
     stats = {name: {"high": 0, "ctrl": 0, "ctrl_matched": 0} for name in MOTIFS}
     full = {name: {"pos": 0, "neg": 0} for name in MOTIFS}
+    # 逐样本 0/1 命中，供配对置换检验使用
+    hits = {name: {"high": np.zeros(n, dtype=bool),
+                   "ctrl_matched": np.zeros(n, dtype=bool)} for name in MOTIFS}
 
     # 位置匹配对照：从全部样本 top-K 位置的边缘分布抽样，保留模型的位置偏好，
     # 只检验"模型是否偏向落在基序上"这一层证据（消除 TSS 聚集导致的混淆）
@@ -142,13 +204,17 @@ def motif_enrichment_stats(y, seqs, imp):
             spans = motif_matches(seqs[i], pat)
             if any(overlaps_high_contrib(sp, top) for sp in spans):
                 stats[name]["high"] += 1
+                hits[name]["high"][i] = True
             if any(overlaps_high_contrib(sp, ctrl) for sp in spans):
                 stats[name]["ctrl"] += 1
             if any(overlaps_high_contrib(sp, ctrl_m) for sp in spans):
                 stats[name]["ctrl_matched"] += 1
+                hits[name]["ctrl_matched"][i] = True
             if spans:
                 key = "pos" if y[i] == 1 else "neg"
                 full[name][key] += 1
+    n_pos = int((y == 1).sum())
+    n_neg = int((y == 0).sum())
     result = {}
     for name in MOTIFS:
         high_rate = stats[name]["high"] / n
@@ -162,8 +228,12 @@ def motif_enrichment_stats(y, seqs, imp):
             "position_matched_control_hit_rate": round(ctrl_m_rate, 4),
             "fold_enrichment_vs_position_matched": (round(enrichment(high_rate, ctrl_m_rate), 3)
                                                     if ctrl_m_rate > 0 else None),
-            "freq_in_positives_300bp": round(full[name]["pos"] / max(1, int((y == 1).sum())), 4),
-            "freq_in_negatives_300bp": round(full[name]["neg"] / max(1, int((y == 0).sum())), 4),
+            "freq_in_positives_300bp": round(full[name]["pos"] / max(1, n_pos), 4),
+            "freq_in_negatives_300bp": round(full[name]["neg"] / max(1, n_neg), 4),
+            "permutation_test_vs_position_matched": _paired_permutation(
+                hits[name]["high"], hits[name]["ctrl_matched"]),
+            "fisher_presence_pos_vs_neg": _fisher_presence(
+                full[name]["pos"], n_pos, full[name]["neg"], n_neg),
         }
     return result
 
@@ -243,6 +313,9 @@ def main() -> None:
         "saliency_definition": "|d(logit)/d(input) × input| summed over 4 channels",
         "top_k_positions": TOP_K,
         "control": f"random {TOP_K} positions per sample (seed {RNG_SEED})",
+        "statistics": ("paired sign-flip permutation vs position-matched control "
+                       "(10,000 permutations, normal-approx 95% CI); "
+                       "Fisher exact test for motif presence in positives vs negatives (Woolf 95% CI)"),
         "logo_samples": f"top {TOP_SAMPLES} positives by predicted probability",
         "motif_results": result,
         "elapsed_seconds": round(time.time() - t0, 1),

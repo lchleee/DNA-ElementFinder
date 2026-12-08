@@ -21,18 +21,18 @@
     }
   },
   "B_fixed": {
-    "n_total": 59075,
+    "n_total": 59074,
     "split_counts": {
       "train": 23923,
-      "test": 18826,
-      "val": 16326
+      "test": 18824,
+      "val": 16327
     }
   },
   "chromosome": {
     "split_counts": {
       "train": 23923,
-      "test": 18826,
-      "val": 16326
+      "test": 18824,
+      "val": 16327
     }
   }
 }

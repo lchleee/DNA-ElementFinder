@@ -6,7 +6,7 @@
   "seed": 42,
   "split_method": "dinuc",
   "split_file": "data\\splits\\split_dinuc.tsv",
-  "dataset_file": "data/processed/dataset_dinuc.tsv",
+  "dataset_file": "data\\processed\\dataset_dinuc.tsv",
   "n_train": 23880,
   "n_val": 16294,
   "n_test": 18782,
@@ -17,7 +17,7 @@
     "dropout": 0.3,
     "n_parameters": 34017
   },
-  "train_seconds": 117.3,
+  "train_seconds": 116.3,
   "model_path": "models\\cnn\\cnn_seed42_dinuc.pt",
   "best_val_auc": 0.92285,
   "history_file": "results\\metrics\\E5_cnn_seed42_dinuc_history.json",

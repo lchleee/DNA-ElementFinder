@@ -1,38 +1,123 @@
 {
   "model": "E5 1D CNN (cnn_seed42.pt, chromosome split)",
-  "n_test": 18826,
+  "n_test": 18824,
   "saliency_definition": "|d(logit)/d(input) × input| summed over 4 channels",
   "top_k_positions": 50,
   "control": "random 50 positions per sample (seed 42)",
+  "statistics": "paired sign-flip permutation vs position-matched control (10,000 permutations, normal-approx 95% CI); Fisher exact test for motif presence in positives vs negatives (Woolf 95% CI)",
   "logo_samples": "top 500 positives by predicted probability",
   "motif_results": {
     "TATAAA": {
-      "high_contrib_hit_rate": 0.0215,
-      "random_control_hit_rate": 0.0355,
-      "fold_enrichment_vs_random": 0.604,
-      "position_matched_control_hit_rate": 0.0246,
-      "fold_enrichment_vs_position_matched": 0.873,
+      "high_contrib_hit_rate": 0.0097,
+      "random_control_hit_rate": 0.0259,
+      "fold_enrichment_vs_random": 0.375,
+      "position_matched_control_hit_rate": 0.0165,
+      "fold_enrichment_vs_position_matched": 0.588,
       "freq_in_positives_300bp": 0.048,
-      "freq_in_negatives_300bp": 0.0542
+      "freq_in_negatives_300bp": 0.0274,
+      "permutation_test_vs_position_matched": {
+        "method": "paired sign-flip permutation",
+        "n_permutations": 10000,
+        "observed_diff": -0.0068,
+        "p_two_sided": 0.0001,
+        "ci95_low": -0.0085,
+        "ci95_high": -0.0051
+      },
+      "fisher_presence_pos_vs_neg": {
+        "odds_ratio": 1.794,
+        "p_value": 0.0,
+        "ci95_low": 1.535,
+        "ci95_high": 2.096,
+        "pos_with_motif": 451,
+        "pos_total": 9391,
+        "neg_with_motif": 258,
+        "neg_total": 9433,
+        "table": [
+          [
+            451,
+            8940
+          ],
+          [
+            258,
+            9175
+          ]
+        ]
+      }
     },
     "BRE": {
-      "high_contrib_hit_rate": 0.1751,
-      "random_control_hit_rate": 0.2212,
-      "fold_enrichment_vs_random": 0.791,
-      "position_matched_control_hit_rate": 0.1588,
-      "fold_enrichment_vs_position_matched": 1.102,
+      "high_contrib_hit_rate": 0.1861,
+      "random_control_hit_rate": 0.2604,
+      "fold_enrichment_vs_random": 0.715,
+      "position_matched_control_hit_rate": 0.2032,
+      "fold_enrichment_vs_position_matched": 0.916,
       "freq_in_positives_300bp": 0.3737,
-      "freq_in_negatives_300bp": 0.1766
+      "freq_in_negatives_300bp": 0.2684,
+      "permutation_test_vs_position_matched": {
+        "method": "paired sign-flip permutation",
+        "n_permutations": 10000,
+        "observed_diff": -0.0171,
+        "p_two_sided": 0.0001,
+        "ci95_low": -0.0217,
+        "ci95_high": -0.0125
+      },
+      "fisher_presence_pos_vs_neg": {
+        "odds_ratio": 1.626,
+        "p_value": 0.0,
+        "ci95_low": 1.528,
+        "ci95_high": 1.73,
+        "pos_with_motif": 3509,
+        "pos_total": 9391,
+        "neg_with_motif": 2532,
+        "neg_total": 9433,
+        "table": [
+          [
+            3509,
+            5882
+          ],
+          [
+            2532,
+            6901
+          ]
+        ]
+      }
     },
     "Inr_YYANWYY": {
-      "high_contrib_hit_rate": 0.4079,
-      "random_control_hit_rate": 0.6472,
-      "fold_enrichment_vs_random": 0.63,
-      "position_matched_control_hit_rate": 0.4889,
-      "fold_enrichment_vs_position_matched": 0.834,
+      "high_contrib_hit_rate": 0.4058,
+      "random_control_hit_rate": 0.6047,
+      "fold_enrichment_vs_random": 0.671,
+      "position_matched_control_hit_rate": 0.4818,
+      "fold_enrichment_vs_position_matched": 0.842,
       "freq_in_positives_300bp": 0.7126,
-      "freq_in_negatives_300bp": 0.7735
+      "freq_in_negatives_300bp": 0.6941,
+      "permutation_test_vs_position_matched": {
+        "method": "paired sign-flip permutation",
+        "n_permutations": 10000,
+        "observed_diff": -0.076,
+        "p_two_sided": 0.0001,
+        "ci95_low": -0.0826,
+        "ci95_high": -0.0695
+      },
+      "fisher_presence_pos_vs_neg": {
+        "odds_ratio": 1.093,
+        "p_value": 0.005497,
+        "ci95_low": 1.027,
+        "ci95_high": 1.164,
+        "pos_with_motif": 6692,
+        "pos_total": 9391,
+        "neg_with_motif": 6547,
+        "neg_total": 9433,
+        "table": [
+          [
+            6692,
+            2699
+          ],
+          [
+            6547,
+            2886
+          ]
+        ]
+      }
     }
   },
-  "elapsed_seconds": 6.2
+  "elapsed_seconds": 16.3
 }

@@ -3,139 +3,139 @@
     "model": "svm",
     "k": 3,
     "chromosome_mean": {
-      "accuracy": 0.765,
-      "precision": 0.7968,
-      "recall": 0.7098,
-      "f1": 0.7508,
-      "roc_auc": 0.8355,
-      "mcc": 0.533
+      "accuracy": 0.7368,
+      "precision": 0.747,
+      "recall": 0.7143,
+      "f1": 0.7303,
+      "roc_auc": 0.8119,
+      "mcc": 0.4739
     },
     "random_seed42": {
-      "accuracy": 0.7874069058903183,
-      "precision": 0.8344554455445544,
-      "recall": 0.7154499151103565,
-      "f1": 0.7703839122486289,
-      "roc_auc": 0.8657190808883989,
-      "mcc": 0.5805285502168724
+      "accuracy": 0.7589708869329722,
+      "precision": 0.760989010989011,
+      "recall": 0.7527173913043478,
+      "f1": 0.7568306010928961,
+      "roc_auc": 0.839518057266913,
+      "mcc": 0.5179489648064823
     },
     "random_minus_chromosome": {
-      "accuracy": 0.0224,
-      "precision": 0.0377,
-      "recall": 0.0056,
-      "f1": 0.0196,
-      "roc_auc": 0.0302,
-      "mcc": 0.0475
+      "accuracy": 0.0222,
+      "precision": 0.014,
+      "recall": 0.0384,
+      "f1": 0.0265,
+      "roc_auc": 0.0276,
+      "mcc": 0.044
     }
   },
   "E2": {
     "model": "svm",
     "k": 4,
     "chromosome_mean": {
-      "accuracy": 0.7769,
-      "precision": 0.8049,
-      "recall": 0.7294,
-      "f1": 0.7653,
-      "roc_auc": 0.8492,
-      "mcc": 0.556
+      "accuracy": 0.7538,
+      "precision": 0.7686,
+      "recall": 0.7246,
+      "f1": 0.746,
+      "roc_auc": 0.8303,
+      "mcc": 0.5083
     },
     "random_seed42": {
-      "accuracy": 0.8002708192281652,
-      "precision": 0.8372181887657624,
-      "recall": 0.7439728353140916,
-      "f1": 0.7878460985257102,
-      "roc_auc": 0.8797976400507218,
-      "mcc": 0.6041411222591826
+      "accuracy": 0.776404874746107,
+      "precision": 0.7766791680872827,
+      "recall": 0.7737771739130435,
+      "f1": 0.7752254551641994,
+      "roc_auc": 0.8564505267925249,
+      "mcc": 0.5528028201875491
     },
     "random_minus_chromosome": {
-      "accuracy": 0.0234,
-      "precision": 0.0323,
-      "recall": 0.0146,
-      "f1": 0.0225,
-      "roc_auc": 0.0306,
-      "mcc": 0.0481
+      "accuracy": 0.0226,
+      "precision": 0.0081,
+      "recall": 0.0492,
+      "f1": 0.0292,
+      "roc_auc": 0.0262,
+      "mcc": 0.0445
     }
   },
   "E3": {
     "model": "rf",
     "k": 3,
     "chromosome_mean": {
-      "accuracy": 0.7587,
-      "precision": 0.797,
-      "recall": 0.6928,
-      "f1": 0.7412,
-      "roc_auc": 0.8237,
-      "mcc": 0.5218
+      "accuracy": 0.7315,
+      "precision": 0.7432,
+      "recall": 0.7056,
+      "f1": 0.7239,
+      "roc_auc": 0.8061,
+      "mcc": 0.4634
     },
     "random_seed42": {
-      "accuracy": 0.7868991198375085,
-      "precision": 0.8407437348423605,
-      "recall": 0.7062818336162988,
-      "f1": 0.767669311681122,
-      "roc_auc": 0.8577427777908295,
-      "mcc": 0.581027729854144
+      "accuracy": 0.7566012186865267,
+      "precision": 0.757172131147541,
+      "recall": 0.7530570652173914,
+      "f1": 0.7551089918256131,
+      "roc_auc": 0.8343918920157836,
+      "mcc": 0.5131954608760594
     },
     "random_minus_chromosome": {
-      "accuracy": 0.0282,
-      "precision": 0.0437,
-      "recall": 0.0135,
-      "f1": 0.0265,
-      "roc_auc": 0.034,
-      "mcc": 0.0592
+      "accuracy": 0.0251,
+      "precision": 0.014,
+      "recall": 0.0475,
+      "f1": 0.0312,
+      "roc_auc": 0.0283,
+      "mcc": 0.0498
     }
   },
   "E4": {
     "model": "rf",
     "k": 4,
     "chromosome_mean": {
-      "accuracy": 0.7543,
-      "precision": 0.7967,
-      "recall": 0.6814,
-      "f1": 0.7346,
-      "roc_auc": 0.8249,
-      "mcc": 0.5139
+      "accuracy": 0.7306,
+      "precision": 0.7392,
+      "recall": 0.7106,
+      "f1": 0.7246,
+      "roc_auc": 0.8044,
+      "mcc": 0.4614
     },
     "random_seed42": {
-      "accuracy": 0.7848679756262694,
-      "precision": 0.8490408673894912,
-      "recall": 0.6913412563667233,
-      "f1": 0.762118659928879,
-      "roc_auc": 0.8601050190607761,
-      "mcc": 0.5795229475464765
+      "accuracy": 0.7584631008801624,
+      "precision": 0.7561634582911179,
+      "recall": 0.7605298913043478,
+      "f1": 0.7583403895004234,
+      "roc_auc": 0.8382080665449158,
+      "mcc": 0.5169386370691981
     },
     "random_minus_chromosome": {
-      "accuracy": 0.0306,
-      "precision": 0.0523,
-      "recall": 0.0099,
-      "f1": 0.0275,
-      "roc_auc": 0.0352,
-      "mcc": 0.0656
+      "accuracy": 0.0279,
+      "precision": 0.017,
+      "recall": 0.0499,
+      "f1": 0.0337,
+      "roc_auc": 0.0338,
+      "mcc": 0.0555
     }
   },
   "E5": {
     "model": "cnn",
     "chromosome_mean": {
-      "accuracy": 0.8129,
-      "precision": 0.8023,
-      "recall": 0.833,
-      "f1": 0.8163,
-      "roc_auc": 0.8948,
-      "mcc": 0.628
+      "accuracy": 0.7978,
+      "precision": 0.8141,
+      "recall": 0.7772,
+      "f1": 0.7929,
+      "roc_auc": 0.8836,
+      "mcc": 0.5992
     },
     "random_seed42": {
-      "accuracy": 0.8544346648612051,
-      "precision": 0.8520770010131712,
-      "recall": 0.8567062818336163,
-      "f1": 0.8543853708093464,
-      "roc_auc": 0.9300911582408277,
-      "mcc": 0.7088818298231809
+      "accuracy": 0.823798239675017,
+      "precision": 0.854904886236479,
+      "recall": 0.7785326086956522,
+      "f1": 0.8149333333333333,
+      "roc_auc": 0.9060799338438068,
+      "mcc": 0.6500693804463239
     },
     "random_minus_chromosome": {
-      "accuracy": 0.0415,
-      "precision": 0.0498,
-      "recall": 0.0237,
-      "f1": 0.0381,
-      "roc_auc": 0.0353,
-      "mcc": 0.0809
+      "accuracy": 0.026,
+      "precision": 0.0408,
+      "recall": 0.0013,
+      "f1": 0.022,
+      "roc_auc": 0.0225,
+      "mcc": 0.0509
     }
   }
 }

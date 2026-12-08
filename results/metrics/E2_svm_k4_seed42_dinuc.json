@@ -14,7 +14,7 @@
     "kernel": "rbf",
     "C": 1.0
   },
-  "train_seconds": 148.6,
+  "train_seconds": 93.63,
   "model_path": "models\\svm\\svm_k4_seed42_dinuc.joblib",
   "val_metrics": {
     "accuracy": 0.7368970173069842,

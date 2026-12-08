@@ -64,7 +64,8 @@ def main() -> None:
                         help="仅用 train/val 前 N 条试跑，0 为全量")
     parser.add_argument("--epochs", type=int, default=None)
     parser.add_argument("--split", default="chromosome",
-                        choices=["chromosome", "random", "dinuc", "fixed"])
+                        choices=["chromosome", "random", "dinuc", "fixed",
+                                 "fixed_noleak", "fixed_leak"])
     parser.add_argument("--dataset", default=None,
                         help="自定义数据集 TSV，默认 data/processed/dataset.tsv")
     args = parser.parse_args()

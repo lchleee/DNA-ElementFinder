@@ -8,52 +8,52 @@
   "split_file": "data\\splits\\split_fixed.tsv",
   "dataset_file": "data\\processed\\dataset.tsv",
   "n_train": 23923,
-  "n_val": 16326,
-  "n_test": 18826,
+  "n_val": 16327,
+  "n_test": 18824,
   "params": {
     "kernel": "rbf",
     "C": 1.0
   },
-  "train_seconds": 56.31,
+  "train_seconds": 58.39,
   "model_path": "models\\svm\\svm_k4_seed42_fixed.joblib",
   "val_metrics": {
-    "accuracy": 0.8157540120053902,
-    "precision": 0.8592789267747345,
-    "recall": 0.754478527607362,
-    "f1": 0.8034757611394224,
-    "roc_auc": 0.8873727834271788,
-    "mcc": 0.6361715720004693,
+    "accuracy": 0.7848349359955902,
+    "precision": 0.7840839741242525,
+    "recall": 0.7864838393731636,
+    "f1": 0.7852820732229081,
+    "roc_auc": 0.866929139978577,
+    "mcc": 0.5696716860988281,
     "confusion_matrix": [
       [
-        7169,
-        1007
+        6390,
+        1769
       ],
       [
-        2001,
-        6149
+        1744,
+        6424
       ]
     ],
-    "n_samples": 16326,
-    "n_positive": 8150
+    "n_samples": 16327,
+    "n_positive": 8168
   },
   "test_metrics": {
-    "accuracy": 0.7766918092000425,
-    "precision": 0.8061622004485893,
-    "recall": 0.727185603237142,
-    "f1": 0.764640017915127,
-    "roc_auc": 0.8486151964663932,
-    "mcc": 0.5559420874016597,
+    "accuracy": 0.7511155971100723,
+    "precision": 0.7652164111812444,
+    "recall": 0.7229262059418592,
+    "f1": 0.7434704046432679,
+    "roc_auc": 0.8313340080803245,
+    "mcc": 0.5029328733777854,
     "confusion_matrix": [
       [
-        7793,
-        1642
+        7350,
+        2083
       ],
       [
-        2562,
-        6829
+        2602,
+        6789
       ]
     ],
-    "n_samples": 18826,
+    "n_samples": 18824,
     "n_positive": 9391
   },
   "environment": {

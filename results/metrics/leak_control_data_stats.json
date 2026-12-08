@@ -1,0 +1,49 @@
+{
+  "design": {
+    "purpose": "固定测试集与训练/验证规模，只改变训练池是否包含测试染色体",
+    "test_size": 5000,
+    "train_size": 23923,
+    "val_size": 16327,
+    "seed": 42,
+    "test_source": "标准按染色体划分的测试集（chr15—chr22/X/Y）随机子集"
+  },
+  "test": {
+    "n": 5000,
+    "label_counts": {
+      "0": 2464,
+      "1": 2536
+    },
+    "chromosome_counts": {
+      "chr15": 488,
+      "chr16": 672,
+      "chr17": 943,
+      "chr18": 242,
+      "chr19": 1044,
+      "chr20": 441,
+      "chr21": 179,
+      "chr22": 394,
+      "chrX": 594,
+      "chrY": 3
+    }
+  },
+  "noleak": {
+    "pool": 40250,
+    "n_train": 23923,
+    "n_val": 16327,
+    "unused": 0,
+    "train_chromosome_counts": {
+      "test_chromosomes": 0,
+      "train_val_chromosomes": 23923
+    }
+  },
+  "leak": {
+    "pool": 54074,
+    "n_train": 23923,
+    "n_val": 16327,
+    "unused": 13824,
+    "train_chromosome_counts": {
+      "test_chromosomes": 6126,
+      "train_val_chromosomes": 17797
+    }
+  }
+}

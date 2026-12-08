@@ -6,10 +6,10 @@
   "seed": 2026,
   "split_method": "chromosome",
   "split_file": "data\\splits\\split_by_chromosome.tsv",
-  "dataset_file": "data/processed/dataset.tsv",
+  "dataset_file": "data\\processed\\dataset.tsv",
   "n_train": 23923,
-  "n_val": 16326,
-  "n_test": 18826,
+  "n_val": 16327,
+  "n_test": 18824,
   "params": {
     "batch_size": 64,
     "epochs": 30,
@@ -17,54 +17,54 @@
     "dropout": 0.3,
     "n_parameters": 34017
   },
-  "train_seconds": 105.9,
+  "train_seconds": 115.8,
   "model_path": "models\\cnn\\cnn_seed2026.pt",
-  "best_val_auc": 0.92464,
+  "best_val_auc": 0.91182,
   "history_file": "results\\metrics\\E5_cnn_seed2026_history.json",
   "val_metrics": {
-    "accuracy": 0.849197598921965,
-    "precision": 0.8722986247544204,
-    "recall": 0.8174788265619246,
-    "f1": 0.8439994930933975,
-    "roc_auc": 0.9246402075159085,
-    "mcc": 0.6997350591498772,
+    "accuracy": 0.8252587738102529,
+    "precision": 0.8754609929078014,
+    "recall": 0.757579477108138,
+    "f1": 0.8122655787326446,
+    "roc_auc": 0.9118161229342374,
+    "mcc": 0.6563777787498764,
     "confusion_matrix": [
       [
-        7204,
-        975
+        7302,
+        878
       ],
       [
-        1487,
-        6660
+        1975,
+        6172
       ]
     ],
-    "n_samples": 16326,
+    "n_samples": 16327,
     "n_positive": 8147
   },
   "test_metrics": {
-    "accuracy": 0.8226920216721555,
-    "precision": 0.8417071243084566,
-    "recall": 0.7938451709083165,
-    "f1": 0.8170758439281017,
-    "roc_auc": 0.8990098876366706,
-    "mcc": 0.64637632335047,
+    "accuracy": 0.8037611559711008,
+    "precision": 0.8698870276587456,
+    "recall": 0.7133425620274731,
+    "f1": 0.7838754973086824,
+    "roc_auc": 0.8928631987633435,
+    "mcc": 0.6174057245695205,
     "confusion_matrix": [
       [
-        8033,
-        1402
+        8431,
+        1002
       ],
       [
-        1936,
-        7455
+        2692,
+        6699
       ]
     ],
-    "n_samples": 18826,
+    "n_samples": 18824,
     "n_positive": 9391
   },
   "environment": {
     "python": "3.11.18",
     "sklearn": "1.9.1",
     "numpy": "2.4.6",
-    "platform": "Windows-10-10.0.26200-SP0"
+    "platform": "Windows-10-10.0.26300-SP0"
   }
 }

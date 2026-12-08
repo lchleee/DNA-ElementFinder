@@ -1,0 +1,136 @@
+{
+  "design": "测试集 T 固定为 5,000 条（标准测试集随机子集）；训练/验证规模固定为 23,923 / 16,327；无泄漏臂训练池只含 chr1—chr14，泄漏臂训练池含 chr15+ 测试染色体的非测试窗口 6,126 条；两臂差值即染色体级泄漏（同规模、同测试集）",
+  "seed": 42,
+  "data_stats": {
+    "design": {
+      "purpose": "固定测试集与训练/验证规模，只改变训练池是否包含测试染色体",
+      "test_size": 5000,
+      "train_size": 23923,
+      "val_size": 16327,
+      "seed": 42,
+      "test_source": "标准按染色体划分的测试集（chr15—chr22/X/Y）随机子集"
+    },
+    "test": {
+      "n": 5000,
+      "label_counts": {
+        "0": 2464,
+        "1": 2536
+      },
+      "chromosome_counts": {
+        "chr15": 488,
+        "chr16": 672,
+        "chr17": 943,
+        "chr18": 242,
+        "chr19": 1044,
+        "chr20": 441,
+        "chr21": 179,
+        "chr22": 394,
+        "chrX": 594,
+        "chrY": 3
+      }
+    },
+    "noleak": {
+      "pool": 40250,
+      "n_train": 23923,
+      "n_val": 16327,
+      "unused": 0,
+      "train_chromosome_counts": {
+        "test_chromosomes": 0,
+        "train_val_chromosomes": 23923
+      }
+    },
+    "leak": {
+      "pool": 54074,
+      "n_train": 23923,
+      "n_val": 16327,
+      "unused": 13824,
+      "train_chromosome_counts": {
+        "test_chromosomes": 6126,
+        "train_val_chromosomes": 17797
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "E1 SVM+3mer",
+      "n_train": 23923,
+      "n_val": 16327,
+      "n_test": 5000,
+      "mcc_noleak": 0.4966,
+      "mcc_leak": 0.4923,
+      "d_mcc": -0.0043,
+      "auc_noleak": 0.8192,
+      "auc_leak": 0.8231,
+      "d_auc": 0.0039,
+      "acc_noleak": 0.7478,
+      "acc_leak": 0.746,
+      "f1_noleak": 0.7447,
+      "f1_leak": 0.7461
+    },
+    {
+      "model": "E2 SVM+4mer",
+      "n_train": 23923,
+      "n_val": 16327,
+      "n_test": 5000,
+      "mcc_noleak": 0.5133,
+      "mcc_leak": 0.5264,
+      "d_mcc": 0.0131,
+      "auc_noleak": 0.8342,
+      "auc_leak": 0.8379,
+      "d_auc": 0.0037,
+      "acc_noleak": 0.756,
+      "acc_leak": 0.7628,
+      "f1_noleak": 0.7518,
+      "f1_leak": 0.7607
+    },
+    {
+      "model": "E3 RF+3mer",
+      "n_train": 23923,
+      "n_val": 16327,
+      "n_test": 5000,
+      "mcc_noleak": 0.4752,
+      "mcc_leak": 0.4903,
+      "d_mcc": 0.0151,
+      "auc_noleak": 0.8089,
+      "auc_leak": 0.8187,
+      "d_auc": 0.0098,
+      "acc_noleak": 0.7372,
+      "acc_leak": 0.745,
+      "f1_noleak": 0.7345,
+      "f1_leak": 0.7449
+    },
+    {
+      "model": "E4 RF+4mer",
+      "n_train": 23923,
+      "n_val": 16327,
+      "n_test": 5000,
+      "mcc_noleak": 0.472,
+      "mcc_leak": 0.4917,
+      "d_mcc": 0.0197,
+      "auc_noleak": 0.8077,
+      "auc_leak": 0.8176,
+      "d_auc": 0.0099,
+      "acc_noleak": 0.7356,
+      "acc_leak": 0.7458,
+      "f1_noleak": 0.733,
+      "f1_leak": 0.7475
+    },
+    {
+      "model": "E5 CNN",
+      "n_train": 23923,
+      "n_val": 16327,
+      "n_test": 5000,
+      "mcc_noleak": 0.5869,
+      "mcc_leak": 0.5928,
+      "d_mcc": 0.0059,
+      "auc_noleak": 0.8829,
+      "auc_leak": 0.8797,
+      "d_auc": -0.0032,
+      "acc_noleak": 0.7934,
+      "acc_leak": 0.7964,
+      "f1_noleak": 0.8001,
+      "f1_leak": 0.8023
+    }
+  ],
+  "mean_d_mcc": 0.0099
+}

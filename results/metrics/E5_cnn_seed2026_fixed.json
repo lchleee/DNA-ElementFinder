@@ -1,0 +1,70 @@
+{
+  "experiment": "E5_fixed",
+  "model": "1d_cnn",
+  "features": "one-hot (4 channels, N->0.25)",
+  "n_features": 1200,
+  "seed": 2026,
+  "split_method": "fixed",
+  "split_file": "data\\splits\\split_fixed.tsv",
+  "dataset_file": "data\\processed\\dataset.tsv",
+  "n_train": 23923,
+  "n_val": 16327,
+  "n_test": 18824,
+  "params": {
+    "batch_size": 64,
+    "epochs": 30,
+    "lr": 0.001,
+    "dropout": 0.3,
+    "n_parameters": 34017
+  },
+  "train_seconds": 113.3,
+  "model_path": "models\\cnn\\cnn_seed2026_fixed.pt",
+  "best_val_auc": 0.9039,
+  "history_file": "results\\metrics\\E5_cnn_seed2026_fixed_history.json",
+  "val_metrics": {
+    "accuracy": 0.8185827157469223,
+    "precision": 0.8177490234375,
+    "recall": 0.8201518119490695,
+    "f1": 0.8189486552567237,
+    "roc_auc": 0.9039045034661853,
+    "mcc": 0.6371674868074761,
+    "confusion_matrix": [
+      [
+        6666,
+        1493
+      ],
+      [
+        1469,
+        6699
+      ]
+    ],
+    "n_samples": 16327,
+    "n_positive": 8168
+  },
+  "test_metrics": {
+    "accuracy": 0.8048236294092648,
+    "precision": 0.8160309563294638,
+    "recall": 0.7859652859120434,
+    "f1": 0.8007159904534606,
+    "roc_auc": 0.8871754155426888,
+    "mcc": 0.6100257047238806,
+    "confusion_matrix": [
+      [
+        7769,
+        1664
+      ],
+      [
+        2010,
+        7381
+      ]
+    ],
+    "n_samples": 18824,
+    "n_positive": 9391
+  },
+  "environment": {
+    "python": "3.11.18",
+    "sklearn": "1.9.1",
+    "numpy": "2.4.6",
+    "platform": "Windows-10-10.0.26300-SP0"
+  }
+}

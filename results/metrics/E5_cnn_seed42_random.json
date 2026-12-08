@@ -6,8 +6,8 @@
   "seed": 42,
   "split_method": "random",
   "split_file": "data\\splits\\split_random.tsv",
-  "dataset_file": "data/processed/dataset.tsv",
-  "n_train": 47260,
+  "dataset_file": "data\\processed\\dataset.tsv",
+  "n_train": 47259,
   "n_val": 5907,
   "n_test": 5908,
   "params": {
@@ -17,54 +17,54 @@
     "dropout": 0.3,
     "n_parameters": 34017
   },
-  "train_seconds": 168.1,
+  "train_seconds": 190.8,
   "model_path": "models\\cnn\\cnn_seed42_random.pt",
-  "best_val_auc": 0.92309,
+  "best_val_auc": 0.90585,
   "history_file": "results\\metrics\\E5_cnn_seed42_random_history.json",
   "val_metrics": {
-    "accuracy": 0.8464533604198409,
-    "precision": 0.8430292598967297,
-    "recall": 0.8444827586206897,
-    "f1": 0.843755383290267,
-    "roc_auc": 0.9230946183044162,
-    "mcc": 0.6928163405405964,
+    "accuracy": 0.8197054342305738,
+    "precision": 0.8437381763147938,
+    "recall": 0.7737682165163081,
+    "f1": 0.8072398190045249,
+    "roc_auc": 0.9058540614013455,
+    "mcc": 0.64060240797123,
     "confusion_matrix": [
       [
-        2551,
-        456
+        2612,
+        413
       ],
       [
-        451,
-        2449
+        652,
+        2230
       ]
     ],
     "n_samples": 5907,
-    "n_positive": 2900
+    "n_positive": 2882
   },
   "test_metrics": {
-    "accuracy": 0.8544346648612051,
-    "precision": 0.8520770010131712,
-    "recall": 0.8567062818336163,
-    "f1": 0.8543853708093464,
-    "roc_auc": 0.9300911582408277,
-    "mcc": 0.7088818298231809,
+    "accuracy": 0.823798239675017,
+    "precision": 0.854904886236479,
+    "recall": 0.7785326086956522,
+    "f1": 0.8149333333333333,
+    "roc_auc": 0.9060799338438068,
+    "mcc": 0.6500693804463239,
     "confusion_matrix": [
       [
-        2525,
-        438
+        2575,
+        389
       ],
       [
-        422,
-        2523
+        652,
+        2292
       ]
     ],
     "n_samples": 5908,
-    "n_positive": 2945
+    "n_positive": 2944
   },
   "environment": {
     "python": "3.11.18",
     "sklearn": "1.9.1",
     "numpy": "2.4.6",
-    "platform": "Windows-10-10.0.26200-SP0"
+    "platform": "Windows-10-10.0.26300-SP0"
   }
 }

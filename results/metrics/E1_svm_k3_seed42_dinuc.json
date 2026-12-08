@@ -1,6 +1,6 @@
 {
-  "experiment": "E3_dinuc",
-  "model": "rf",
+  "experiment": "E1_dinuc",
+  "model": "svm",
   "features": "3-mer frequency",
   "n_features": 64,
   "seed": 42,
@@ -11,26 +11,26 @@
   "n_val": 16294,
   "n_test": 18782,
   "params": {
-    "n_estimators": 500,
-    "n_jobs": -1
+    "kernel": "rbf",
+    "C": 1.0
   },
-  "train_seconds": 7.6,
-  "model_path": "models\\random_forest\\rf_k3_seed42_dinuc.joblib",
+  "train_seconds": 28.8,
+  "model_path": "models\\svm\\svm_k3_seed42_dinuc.joblib",
   "val_metrics": {
     "accuracy": 0.5,
     "precision": 0.5,
-    "recall": 0.5042346876150731,
-    "f1": 0.5021084153272627,
+    "recall": 0.49392414385663436,
+    "f1": 0.49694350108058044,
     "roc_auc": 0.5,
     "mcc": 0.0,
     "confusion_matrix": [
       [
-        4039,
-        4108
+        4123,
+        4024
       ],
       [
-        4039,
-        4108
+        4123,
+        4024
       ]
     ],
     "n_samples": 16294,
@@ -39,18 +39,18 @@
   "test_metrics": {
     "accuracy": 0.5,
     "precision": 0.5,
-    "recall": 0.49909487807475245,
-    "f1": 0.4995470290434319,
-    "roc_auc": 0.5,
+    "recall": 0.48429347247364496,
+    "f1": 0.4920214204576189,
+    "roc_auc": 0.49999999999999994,
     "mcc": 0.0,
     "confusion_matrix": [
       [
-        4704,
-        4687
+        4843,
+        4548
       ],
       [
-        4704,
-        4687
+        4843,
+        4548
       ]
     ],
     "n_samples": 18782,
